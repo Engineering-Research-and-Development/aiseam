@@ -1,63 +1,127 @@
-/* AISEAM brand: petrol #0b3a4a (primary) and orange #e85d04 (accent), as in the web console
-   (aiseam/web/styles.css). IBM Plex Sans for text, Plex Sans Condensed for headings, Plex Mono for code. */
+/* Engineering style: black #090909 and magenta #c51b88 (dark #9a156a, light #d549a0), neutral greys.
+   CocoEng, the Engineering typeface, where it is installed; Figtree, a free font close to it, elsewhere.
+   IBM Plex Mono for code. */
 :root {
-  --ai-petrol: #0b3a4a;
-  --ai-petrol-950: #072730;
-  --ai-petrol-700: #0d5e78;
-  --ai-petrol-600: #0b7ea3;
-  --ai-petrol-300: #a9c8d2;
-  --ai-petrol-100: #e1edf1;
-  --ai-orange: #e85d04;
-  --ai-orange-ink: #a34103;
-  --ai-orange-line: #f5c29c;
-  --ai-orange-soft: #fdede2;
+  --ai-black: #090909;
+  --ai-black-2: #1f1f1f;
+  --ai-magenta: #c51b88;
+  --ai-magenta-dark: #9a156a;
+  --ai-magenta-light: #d549a0;
+  --ai-magenta-pale: #f6c3e3;
+  --ai-th-bg: linear-gradient(135deg, #090909 0%, #1f1f1f 100%);
 
-  --sl-font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sl-font: 'CocoEng', 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --sl-font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
-  --ai-font-heading: 'IBM Plex Sans Condensed', 'IBM Plex Sans', 'Arial Narrow', sans-serif;
+  --ai-font-heading: var(--sl-font);
 
   /* Dark theme (Starlight default) */
-  --sl-color-accent-low: #0a3341;
-  --sl-color-accent: #4fb0cf;
-  --sl-color-accent-high: #cfe7ef;
+  --sl-color-accent-low: #3a0d29;
+  --sl-color-accent: #e067b5;
+  --sl-color-accent-high: #f6c3e3;
   --sl-color-white: #ffffff;
-  --sl-color-gray-1: #e9f2f4;
-  --sl-color-gray-2: #c2d3d8;
-  --sl-color-gray-3: #8aa2aa;
-  --sl-color-gray-4: #587078;
-  --sl-color-gray-5: #34494f;
-  --sl-color-gray-6: #182c33;
-  --sl-color-black: #0c1a1f;
+  --sl-color-gray-1: #eeeeee;
+  --sl-color-gray-2: #c9c9c9;
+  --sl-color-gray-3: #9e9e9e;
+  --sl-color-gray-4: #6e6e6e;
+  --sl-color-gray-5: #3a3a3a;
+  --sl-color-gray-6: #1f1f1f;
+  --sl-color-black: #0f0f0f;
+}
+
+/* On the dark theme the black table header would vanish: use a lighter grey */
+:root[data-theme='dark'] {
+  --ai-th-bg: linear-gradient(135deg, #2e2e2e 0%, #3a3a3a 100%);
 }
 
 :root[data-theme='light'] {
-  --sl-color-accent-low: #e1edf1;
-  --sl-color-accent: #0d5e78;
-  --sl-color-accent-high: #0b3a4a;
-  --sl-color-white: #11262d;
-  --sl-color-gray-1: #1b3139;
-  --sl-color-gray-2: #2d444b;
-  --sl-color-gray-3: #46595f;
-  --sl-color-gray-4: #77898f;
-  --sl-color-gray-5: #c3d0d4;
-  --sl-color-gray-6: #e8eff1;
-  --sl-color-gray-7: #f3f7f8;
-  --sl-color-black: #ffffff;
+  --sl-color-accent-low: #fbe3f1;
+  --sl-color-accent: #c51b88;
+  --sl-color-accent-high: #7a1155;
+  --sl-color-white: #090909;
+  --sl-color-gray-1: #1f1f1f;
+  --sl-color-gray-2: #333333;
+  --sl-color-gray-3: #595959;
+  --sl-color-gray-4: #8a8a8a;
+  --sl-color-gray-5: #d9d9d9;
+  --sl-color-gray-6: #f0f0f0;
+  --sl-color-gray-7: #f7f7f7;
+  --sl-color-black: #fcfcfc;
 }
 
-/* Headings and the site title in the condensed cut, like the console and the logo */
+/* Headings and the site title */
 .sl-markdown-content :is(h1, h2, h3, h4),
 h1#_top,
 .site-title {
   font-family: var(--ai-font-heading);
-  font-weight: 600;
+  font-weight: 700;
 }
 .site-title {
-  letter-spacing: 0.04em;
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+  color: var(--sl-color-white);
 }
 .site-title img {
-  height: 1.75rem;
+  height: 1.9rem;
   width: auto;
+}
+
+/* Header: a thin magenta rule under the navigation bar, as on Engineering project pages */
+header.header {
+  border-bottom: 1px solid var(--sl-color-hairline-shade);
+  box-shadow: inset 0 -2px 0 var(--ai-magenta);
+}
+
+/* Top-level sidebar groups labelled like the section labels of the landing page */
+.sidebar-content .top-level > li > details > summary .group-label .large {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--sl-color-accent);
+}
+
+/* Tables with a black header, as wide as the text column on large screens
+   (Starlight keeps them as scrollable blocks on small ones) */
+.sl-markdown-content table:not(:where(.not-content *)) {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 8px;
+}
+@media (min-width: 80rem) {
+  .sl-markdown-content table:not(:where(.not-content *)) {
+    display: table;
+    width: 100%;
+  }
+}
+.sl-markdown-content table:not(:where(.not-content *)) thead {
+  background: var(--ai-th-bg);
+}
+.sl-markdown-content table:not(:where(.not-content *)) th {
+  background: transparent;
+  color: #fcfcfc;
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 0;
+}
+.sl-markdown-content table:not(:where(.not-content *)) th code {
+  color: #fcfcfc;
+  background: rgba(255, 255, 255, 0.12);
+}
+.sl-markdown-content table:not(:where(.not-content *)) :is(td, th) {
+  border-inline: 0;
+}
+.sl-markdown-content table:not(:where(.not-content *)) tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Notes in magenta instead of blue */
+.starlight-aside--note {
+  --sl-color-asides-text-accent: var(--sl-color-accent-high);
+  --sl-color-asides-border: var(--sl-color-accent);
+  background-color: var(--sl-color-accent-low);
 }
 
 /* Diagrams and screenshots embedded in docs pages */
@@ -67,6 +131,7 @@ h1#_top,
   border: 1px solid var(--sl-color-gray-5);
   border-radius: 0.75rem;
   background: var(--sl-color-gray-7, var(--sl-color-black));
+  box-shadow: 0 2px 8px rgba(197, 27, 136, 0.08);
 }
 .ai-figure svg,
 .ai-figure img {

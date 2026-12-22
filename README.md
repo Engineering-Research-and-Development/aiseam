@@ -15,7 +15,7 @@
   <img alt="MCP server" src="https://img.shields.io/badge/MCP-streamable%20HTTP-0b3a4a">
   <img alt="Alarms on MQTT" src="https://img.shields.io/badge/alarms-MQTT-0b3a4a?logo=mqtt&logoColor=white">
   <img alt="Status: proof of concept" src="https://img.shields.io/badge/status-proof%20of%20concept-e85d04">
-  <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/badge/License-AGPL_v3-blue.svg"></a>
+  <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/License-Apache_2.0-blue.svg"></a>
   <a href="https://engineering-research-and-development.github.io/aiseam/"><img alt="Website" src="https://img.shields.io/badge/Website-documentation-0b6e99.svg"></a>
 </p>
 
@@ -680,20 +680,18 @@ Each feature, its status today, the milestone in which it moves up, and what its
 - The web console bundles the [IBM Plex](https://github.com/IBM/plex) Sans Condensed and Mono fonts under
   the SIL Open Font License 1.1 (`aiseam/web/fonts/OFL.txt`); the logo wordmark is drawn from IBM Plex Sans
   Condensed.
-- The website uses IBM Plex through the [Fontsource](https://fontsource.org) packages (SIL Open Font License
-  1.1) and icons from [Lucide](https://lucide.dev) (ISC License).
+- The website uses Figtree and IBM Plex Mono through the [Fontsource](https://fontsource.org) packages (SIL
+  Open Font License 1.1) and icons from [Lucide](https://lucide.dev) (ISC License).
 
 ## License
 
-Copyright (C) 2026 Engineering - Ingegneria Informatica S.p.A.
+Copyright 2026 Engineering - Ingegneria Informatica S.p.A.
 
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero
-General Public License as published by the Free Software Foundation, either version 3 of the License, or (at
-your option) any later version.
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use this project except in
+compliance with the License. You may obtain a copy of the License at
+<https://www.apache.org/licenses/LICENSE-2.0>. The full text is in [LICENSE](LICENSE) and the attribution
+notices are in [NOTICE](NOTICE).
 
-This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
-implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public
-License for more details.
-
-You should have received a copy of the GNU Affero General Public License along with this program. If not, see
-<https://www.gnu.org/licenses/>. The full text is in [LICENSE](LICENSE).
+Unless required by applicable law or agreed to in writing, software distributed under the License is
+distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See
+the License for the specific language governing permissions and limitations under the License.

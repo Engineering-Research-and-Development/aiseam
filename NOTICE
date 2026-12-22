@@ -1,0 +1,8 @@
+AISEAM
+Copyright 2026 Engineering - Ingegneria Informatica S.p.A.
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It includes third-party assets under their own licences:
+- IBM Plex Sans Condensed and IBM Plex Mono fonts, bundled with the web console in aiseam/web/fonts/,
+  under the SIL Open Font License 1.1 (aiseam/web/fonts/OFL.txt).

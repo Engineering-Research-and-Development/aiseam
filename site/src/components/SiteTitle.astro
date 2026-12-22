@@ -1,0 +1,49 @@
+---
+// Starlight site title (AISEAM logo and name) followed by the Engineering logo, as on the landing page.
+import Default from '@astrojs/starlight/components/SiteTitle.astro'
+import { Image } from 'astro:assets'
+import engOnLight from '../assets/brand/eng-on-light.png'
+import engOnDark from '../assets/brand/eng-on-dark.png'
+---
+
+<div class="ai-title">
+  <Default />
+  <a class="ai-eng" href="https://www.eng.it/en" aria-label="Engineering">
+    <Image src={engOnLight} alt="" height={26} class="ai-eng-light" />
+    <Image src={engOnDark} alt="" height={26} class="ai-eng-dark" />
+  </a>
+</div>
+
+<style>
+  .ai-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .ai-eng {
+    display: none;
+    flex: none;
+    padding-left: 1rem;
+    border-left: 1px solid var(--sl-color-gray-5);
+  }
+  .ai-eng img {
+    display: block;
+    height: 26px;
+    width: auto;
+  }
+  .ai-eng-dark {
+    display: none !important;
+  }
+  :global(:root[data-theme='dark']) .ai-eng-light {
+    display: none !important;
+  }
+  :global(:root[data-theme='dark']) .ai-eng-dark {
+    display: block !important;
+  }
+  @media (min-width: 50rem) {
+    .ai-eng {
+      display: block;
+    }
+  }
+</style>

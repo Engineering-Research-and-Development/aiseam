@@ -34,16 +34,17 @@ export default defineConfig({
       social: [{ icon: 'github', label: 'GitHub', href: repo }],
       editLink: { baseUrl: `${repo}/edit/main/site/` },
       customCss: [
-        '@fontsource/ibm-plex-sans/400.css',
-        '@fontsource/ibm-plex-sans/400-italic.css',
-        '@fontsource/ibm-plex-sans/600.css',
-        '@fontsource/ibm-plex-sans-condensed/600.css',
+        '@fontsource/figtree/400.css',
+        '@fontsource/figtree/400-italic.css',
+        '@fontsource/figtree/600.css',
+        '@fontsource/figtree/700.css',
         '@fontsource/ibm-plex-mono/400.css',
         './src/styles/theme.css',
         './src/styles/status.css',
       ],
       components: {
         Footer: './src/components/DocsFooter.astro',
+        SiteTitle: './src/components/SiteTitle.astro',
       },
       plugins: [
         starlightOpenAPI([
