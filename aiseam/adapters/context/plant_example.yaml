@@ -1,0 +1,33 @@
+# Example plant model for the YAML context provider.
+# levels: names of the structural levels, top to bottom; leaves are the signals of each asset.
+levels: [enterprise, site, area, line, cell, asset]
+naming_rule: '^[a-z0-9][a-z0-9-]*$'
+signal_types:
+  temperature: {"kind": "measurement", "semantics": "gauge", "unit": "°C"}
+  vibration: {"kind": "measurement", "semantics": "gauge", "unit": "m/s²", "fields": {"acc_x": "NUMBER", "acc_y": "NUMBER", "acc_z": "NUMBER"}}
+  energy: {"kind": "measurement", "semantics": "counter", "unit": "kWh"}
+  status: {"kind": "state", "semantics": "state", "categories": ["RUNNING", "IDLE", "FAULT"]}
+  heart-rate: {"kind": "measurement", "semantics": "gauge", "unit": "bpm"}
+  fatigue: {"kind": "state", "semantics": "gauge"}
+tree:
+  demo:
+    plant:
+      assembly:
+        line-1:
+          cell-1:
+            robot-1: {model: "Cobot C10", signals: [temperature, vibration, energy, status]}
+            press-1: {model: "Hydraulic press P200", signals: [temperature, energy, status]}
+            operator-1: {model: "Assembly operator", signals: [heart-rate, fatigue]}
+          cell-2:
+            robot-2: {model: "Cobot C10", signals: [temperature, vibration, energy, status]}
+            press-2: {model: "Hydraulic press P200", signals: [temperature, energy, status]}
+            operator-2: {model: "Assembly operator", signals: [heart-rate, fatigue]}
+        line-2:
+          cell-1:
+            robot-3: {model: "Cobot C10", signals: [temperature, vibration, energy, status]}
+            press-3: {model: "Hydraulic press P200", signals: [temperature, energy, status]}
+            operator-3: {model: "Assembly operator", signals: [heart-rate, fatigue]}
+          cell-2:
+            robot-4: {model: "Cobot C10", signals: [temperature, vibration, energy, status]}
+            press-4: {model: "Hydraulic press P200", signals: [temperature, energy, status]}
+            operator-4: {model: "Assembly operator", signals: [heart-rate, fatigue]}

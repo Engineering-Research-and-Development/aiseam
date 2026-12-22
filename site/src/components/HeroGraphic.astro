@@ -1,0 +1,274 @@
+---
+/**
+ * Illustrative AISEAM screen for the landing hero: a plant context with its binding lamps, a KPI kept
+ * up to date per shift, an AI agent reading it over MCP, and an alarm published on MQTT.
+ * Names and numbers are generic on purpose.
+ */
+const bars = [58, 64, 61, 70, 66, 72, 69, 44]
+---
+
+<svg class="hero-graphic" viewBox="0 0 600 430" role="img" aria-labelledby="hero-graphic-title">
+  <title id="hero-graphic-title">
+    Example: the plant context lists lines, machines and signals, each with a lamp that shows whether its
+    source answers. Energy signals feed a KPI computed per shift, which an AI agent reads through the MCP
+    server; a vibration signal over its limit raises an alarm published on MQTT.
+  </title>
+  <defs>
+    <pattern id="hg-dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.2" fill="rgba(169,200,210,0.16)"></circle>
+    </pattern>
+    <linearGradient id="hg-edge" x1="0" x2="1">
+      <stop offset="0" stop-color="#4fb0cf"></stop>
+      <stop offset="1" stop-color="#f5a25d"></stop>
+    </linearGradient>
+    <linearGradient id="hg-bar" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#4fb0cf"></stop>
+      <stop offset="1" stop-color="#0b7ea3"></stop>
+    </linearGradient>
+    <pattern id="hg-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="5" height="5" fill="rgba(232,93,4,0.35)"></rect>
+      <rect width="2.2" height="5" fill="#e85d04"></rect>
+    </pattern>
+    <filter id="hg-shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity="0.35"></feDropShadow>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="600" height="430" rx="18" fill="#0a2f3b"></rect>
+  <rect x="0" y="0" width="600" height="430" rx="18" fill="url(#hg-dots)"></rect>
+  <rect x="0.5" y="0.5" width="599" height="429" rx="17.5" fill="none" stroke="rgba(169,200,210,0.2)"></rect>
+
+  <!-- window chrome -->
+  <circle cx="22" cy="20" r="5" fill="#ff5f57" opacity="0.8"></circle>
+  <circle cx="38" cy="20" r="5" fill="#febc2e" opacity="0.8"></circle>
+  <circle cx="54" cy="20" r="5" fill="#28c840" opacity="0.8"></circle>
+  <text x="300" y="24" text-anchor="middle" class="hg-chrome">AISEAM · plant overview · live</text>
+
+  <!-- edges: energy signals to the KPI, temperature to the alarm, KPI to the agent -->
+  <g fill="none" stroke="url(#hg-edge)" stroke-width="2.2" class="hg-edges">
+    <path d="M206 142 C 252 142, 250 112, 300 112"></path>
+    <path d="M206 200 C 252 200, 250 130, 300 130"></path>
+    <path d="M206 218 C 262 218, 250 312, 290 312"></path>
+    <path d="M438 204 L 438 222"></path>
+  </g>
+
+  <!-- context tree with one binding lamp per signal -->
+  <g filter="url(#hg-shadow)">
+    <rect x="24" y="44" width="184" height="252" rx="12" class="hg-panel"></rect>
+  </g>
+  <text x="40" y="68" class="hg-label">CONTEXT</text>
+  <text x="192" y="68" text-anchor="end" class="hg-label hg-dim">UNS KG</text>
+  <line x1="44" y1="92" x2="44" y2="264" class="hg-guide"></line>
+  <line x1="58" y1="112" x2="58" y2="182" class="hg-guide"></line>
+  <text x="38" y="88" class="hg-tree">plant</text>
+  <text x="52" y="108" class="hg-tree">line-1</text>
+  <text x="66" y="128" class="hg-tree hg-dim">press-2</text>
+  <rect x="76" y="137" width="9" height="9" class="lamp-ok"></rect>
+  <text x="92" y="146" class="hg-leaf">energy</text>
+  <rect x="76" y="155" width="9" height="9" class="lamp-stale"></rect>
+  <text x="92" y="164" class="hg-leaf">state</text>
+  <text x="66" y="186" class="hg-tree hg-dim">robot-1</text>
+  <rect x="76" y="195" width="9" height="9" class="lamp-ok"></rect>
+  <text x="92" y="204" class="hg-leaf">energy</text>
+  <rect x="76" y="213" width="9" height="9" class="lamp-ok"></rect>
+  <text x="92" y="222" class="hg-leaf">temperature</text>
+  <text x="52" y="246" class="hg-tree">line-2</text>
+  <text x="52" y="268" class="hg-tree">line-3</text>
+
+  <!-- KPI card -->
+  <g filter="url(#hg-shadow)">
+    <rect x="300" y="44" width="276" height="160" rx="12" class="hg-panel hg-panel-hi"></rect>
+  </g>
+  <text x="316" y="68" class="hg-label">AGGREGATION</text>
+  <rect x="534" y="57" width="28" height="16" rx="8" fill="rgba(169,200,210,0.16)"></rect>
+  <text x="548" y="68.5" text-anchor="middle" class="hg-pill">v3</text>
+  <text x="316" y="92" class="hg-title">Energy per shift</text>
+  <text x="316" y="108" class="hg-mono hg-dim">line-1 · delta · shift windows</text>
+  <text x="316" y="146" class="hg-value">412.6</text>
+  <text x="414" y="146" class="hg-unit">kWh</text>
+  <text x="316" y="168" class="hg-mono hg-dim">morning shift</text>
+  {
+    bars.map((h, i) => (
+      <rect
+        x={456 + i * 14}
+        y={188 - h}
+        width="10"
+        height={h}
+        rx="2"
+        fill={i === bars.length - 1 ? 'url(#hg-hatch)' : 'url(#hg-bar)'}
+        opacity={i === bars.length - 1 ? 1 : 0.55 + i * 0.05}
+      />
+    ))
+  }
+  <line x1="452" y1="189" x2="566" y2="189" stroke="rgba(169,200,210,0.3)"></line>
+
+  <!-- agent over MCP -->
+  <g filter="url(#hg-shadow)">
+    <rect x="300" y="222" width="276" height="74" rx="12" fill="#06222b" stroke="rgba(169,200,210,0.3)"></rect>
+  </g>
+  <text x="316" y="243" class="hg-badge-title">AI agent · MCP</text>
+  <circle cx="560" cy="239" r="4" fill="#28c840" class="hg-pulse"></circle>
+  <text x="316" y="263" class="hg-mono">agg__line_energy_per_shift()</text>
+  <text x="316" y="282" class="hg-mono hg-answer">→ 412.6 kWh · line-1 · morning shift</text>
+
+  <!-- alarm on MQTT -->
+  <g filter="url(#hg-shadow)">
+    <rect x="24" y="312" width="552" height="40" rx="10" fill="#2a1406" stroke="rgba(232,93,4,0.6)"></rect>
+  </g>
+  <rect x="36" y="321" width="22" height="22" rx="3" fill="#e85d04"></rect>
+  <text x="47" y="336.5" text-anchor="middle" class="hg-prio">H</text>
+  <text x="68" y="336" class="hg-alarm">robot-1 temperature &gt; 70 °C · active, not acknowledged</text>
+  <text x="564" y="336" text-anchor="end" class="hg-mono hg-topic">MQTT aiseam/alarms/…</text>
+
+  <!-- sources and outputs -->
+  <g transform="translate(24 366)">
+    <rect width="552" height="40" rx="10" fill="#06222b" stroke="rgba(169,200,210,0.3)"></rect>
+    <text x="14" y="24.5" class="hg-badge-line">Sources ▸ Clawdite · InfluxDB · TimescaleDB · CSV on S3</text>
+    <text x="538" y="24.5" text-anchor="end" class="hg-badge-line hg-out">REST · MCP · MQTT</text>
+  </g>
+</svg>
+
+<style>
+  .hero-graphic {
+    width: 100%;
+    height: auto;
+    display: block;
+    font-family: var(--font-sans, system-ui, sans-serif);
+  }
+  .hg-chrome {
+    font-size: 11px;
+    fill: rgba(233, 242, 244, 0.55);
+    letter-spacing: 0.02em;
+  }
+  .hg-panel {
+    fill: #0e3c4b;
+    stroke: rgba(169, 200, 210, 0.22);
+  }
+  .hg-panel-hi {
+    stroke: rgba(79, 176, 207, 0.6);
+  }
+  .hg-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    fill: #f5a25d;
+    font-family: var(--font-mono, ui-monospace, Consolas, monospace);
+  }
+  .hg-dim {
+    fill: #8fb0ba;
+  }
+  .hg-label.hg-dim {
+    fill: #8fb0ba;
+    letter-spacing: 0.04em;
+  }
+  .hg-guide {
+    stroke: rgba(169, 200, 210, 0.22);
+    stroke-width: 1;
+  }
+  .hg-tree {
+    font-size: 12.5px;
+    font-weight: 600;
+    fill: #e9f2f4;
+  }
+  .hg-tree.hg-dim {
+    fill: #c2d3d8;
+    font-weight: 500;
+  }
+  .hg-leaf {
+    font-size: 11.5px;
+    fill: #c2d3d8;
+    font-family: var(--font-mono, ui-monospace, Consolas, monospace);
+  }
+  .lamp-ok {
+    fill: #2fb457;
+  }
+  .lamp-stale {
+    fill: #e8a400;
+  }
+  .hg-title {
+    font-size: 16px;
+    font-weight: 650;
+    fill: #ffffff;
+  }
+  .hg-mono {
+    font-size: 11px;
+    fill: #cfe3e9;
+    font-family: var(--font-mono, ui-monospace, Consolas, monospace);
+  }
+  .hg-answer {
+    fill: #7fd0ea;
+  }
+  .hg-value {
+    font-size: 32px;
+    font-weight: 700;
+    fill: #ffffff;
+    letter-spacing: -0.02em;
+  }
+  .hg-unit {
+    font-size: 14px;
+    fill: #a9c8d2;
+  }
+  .hg-pill {
+    font-size: 10px;
+    font-weight: 600;
+    fill: #cfe7ef;
+    font-family: var(--font-mono, ui-monospace, Consolas, monospace);
+  }
+  .hg-badge-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    fill: #7fd0ea;
+  }
+  .hg-badge-line {
+    font-size: 11px;
+    fill: #c2d3d8;
+    font-family: var(--font-mono, ui-monospace, Consolas, monospace);
+  }
+  .hg-out {
+    fill: #f5a25d;
+  }
+  .hg-prio {
+    font-size: 12px;
+    font-weight: 700;
+    fill: #ffffff;
+  }
+  .hg-alarm {
+    font-size: 12px;
+    font-weight: 600;
+    fill: #ffe2cf;
+  }
+  .hg-topic {
+    fill: #f5a25d;
+    font-size: 10.5px;
+  }
+  .hg-edges path {
+    stroke-dasharray: 7 7;
+    animation: hg-flow 1.6s linear infinite;
+  }
+  .hg-pulse {
+    animation: hg-pulse 1.6s ease-in-out infinite;
+    transform-origin: 560px 239px;
+  }
+  @keyframes hg-flow {
+    to {
+      stroke-dashoffset: -28;
+    }
+  }
+  @keyframes hg-pulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.45;
+      transform: scale(1.35);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hg-edges path,
+    .hg-pulse {
+      animation: none;
+    }
+  }
+</style>

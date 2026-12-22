@@ -1,0 +1,290 @@
+# AISEAM roadmap: development and validation.
+#
+# Single source of the roadmap shown in README.md and on the website (site/, "Roadmap and validation").
+# The website reads this file when it is built. The README block is generated:
+#
+#     python scripts/build_roadmap.py           # rewrite the roadmap block of README.md
+#     python scripts/build_roadmap.py --check   # fail if it is out of date (run by the website workflow)
+#
+# Feature status: one of the levels (V0 to V3) or of the other statuses (unverified, planned).
+# `next` is the milestone in which the feature should reach its next level (for a planned feature:
+# the milestone in which it is developed).
+
+intro: >-
+  AISEAM is at its first public release (v0.2). Its features are implemented, but so far they have only
+  been checked against the bundled simulators: nothing has been validated against real products or on a
+  real plant yet. Every feature has to be validated before version 1.0. The roadmap
+  below says how, in which order, and what is developed along the way.
+
+levels:
+  - id: V0
+    name: Implemented
+    description: The feature exists and has been tried by hand against the bundled simulators.
+  - id: V1
+    name: Simulated
+    description: Automated tests check it against the bundled simulators and an independent reference.
+  - id: V2
+    name: Lab-validated
+    description: Validated against real products and services in a reproducible lab setup.
+  - id: V3
+    name: Field-validated
+    description: Validated on an operating plant, with its own data and its own users.
+
+statuses:
+  - id: unverified
+    name: Not verified
+    description: The feature exists but has not been checked at all yet.
+  - id: planned
+    name: Planned
+    description: Not developed yet.
+
+milestones:
+  - id: M0
+    version: v0.2
+    title: First public release
+    current: true
+    goal: All features are implemented and run against the bundled simulated plant.
+    items:
+      - Five context providers and seven time-series sources, plug and play from the console.
+      - KPIs as versioned definitions, alarm rules, REST API and MCP server generated at runtime, alarms on MQTT.
+      - Web console, simulators of every supported system, end-to-end, unit and context × source matrix tests.
+    exit: Done. Validation so far covers the simulators only.
+
+  - id: M1
+    version: v0.3
+    title: Validation baseline
+    goal: Every existing feature is covered by automated tests (V1) that run on every change.
+    items:
+      - Continuous integration on GitHub Actions running the unit, end-to-end and matrix tests on every pull request.
+      - Tests for the features still at V0 (calendar, shift and rolling windows with daylight saving time, the remaining functions, derived aggregations, counter resets and gaps, history downsampling, error mapping, jobs, MCP resources and tool modes, every alarm condition, delay and deadband, persistence across restarts, plug-ins).
+      - Browser tests of the main flows and layouts of the web console.
+      - Docker Compose verified end to end; versioned container images.
+      - run_all.py starts and stops cleanly on Linux, macOS and Windows.
+      - The example function plug-ins are loaded by default.
+    exit: Every implemented feature at V1 or above; CI green.
+
+  - id: M2
+    version: v0.4
+    title: Real systems
+    goal: Every adapter and output is validated against real products in a reproducible lab (V2).
+    items:
+      - A containerised lab with real InfluxDB, TimescaleDB and PostgreSQL, Kafka, S3-compatible storage, MQTT brokers, NGSI-LD brokers, AAS repositories and OPC UA servers.
+      - Validation against a real Clawdite instance and a UNS knowledge-graph service.
+      - Adapter contracts published (the UNS knowledge-graph contract as OpenAPI) and a compatibility matrix with the tested versions.
+      - Reference data sets with known results, to cross-check the KPIs computed by AISEAM with an independent tool.
+    exit: Every adapter and output at V2, with tested versions and known deviations documented.
+
+  - id: M3
+    version: v0.5
+    title: Automatic mapping and agents
+    goal: >-
+      AISEAM proposes the mapping between the context and the data sources by itself; the MCP server
+      is validated with real clients, and how well agents use it is measured.
+    items:
+      - "Source discovery: each source lists the series it holds (measurements and tags, tables and columns, topics, OPC UA variables, NGSI-LD attributes, CSV columns, AAS time-series segments)."
+      - "Automatic mapping between context and sources: context nodes and series matched by name, path, unit, data type, metadata and value statistics, optionally with the help of a language model; every proposal has a confidence and the reasons behind it."
+      - Proposals reviewed in the Mapping view and through MCP tools (accept, reject, edit); accepted proposals become templates or manual mappings, and nothing is bound without confirmation.
+      - Mapping accuracy (precision and recall) measured on lab plants whose mapping is known.
+      - Interoperability tests with several MCP clients and agent frameworks over streamable HTTP.
+      - An evaluation suite of plant questions with expected answers, measuring tool choice and answer correctness, with and without per-KPI tools.
+      - Tool descriptions and outputs reviewed for safe use by agents (size limits, text that comes from the plant).
+      - KPIs and alarm rules defined by agents checked through the dry run.
+    exit: Automatic mapping at V2 with published accuracy; MCP features at V2; evaluation results published.
+
+  - id: M4
+    version: v0.6
+    title: Production readiness
+    goal: AISEAM is safe and robust enough to run next to a real plant.
+    items:
+      - Authentication and authorisation for the REST API, the MCP server and the console (OpenID Connect); TLS; secrets kept out of the database.
+      - Audit trail of acknowledgements and definition changes.
+      - Alarm shelving, suppression by state and escalation.
+      - TimescaleDB as a storage option, with continuous aggregates and retention policies.
+      - Performance and scale tests with published limits; soak tests lasting several weeks.
+      - Metrics and structured logs for monitoring.
+      - Accessibility audit of the web console (WCAG 2.1 AA).
+    exit: Security review passed, limits published, no open critical issues.
+
+  - id: M5
+    version: v0.7
+    title: Data products
+    goal: KPIs can be packaged and published as AI-ready data products.
+    items:
+      - Machine-readable metadata for each KPI in standard vocabularies (DCAT-AP, ML-DCAT-AP, Croissant).
+      - Provenance from the source signals to the KPI results (W3C PROV-O).
+      - Licence, usage terms (ODRL) and ownership for each KPI.
+      - Quality indicators served with every result (coverage, gaps, number of samples).
+      - Publication in catalogues and data spaces; KPIs written back to other systems (UNS over MQTT, context brokers).
+    exit: A KPI can be discovered, understood and consumed as a data product by a client that knows nothing about AISEAM.
+
+  - id: M6
+    version: v1.0
+    title: Field validation
+    goal: AISEAM is validated on an operating plant (V3).
+    items:
+      - Deployment on at least one operating plant, with its own context providers and sources.
+      - KPIs cross-checked with the plant's existing reports; alarms reviewed with the operators.
+      - Feedback from operators, process engineers and agent users; usability study of the console.
+      - Operation over several months, measuring uptime, data completeness and alarm behaviour.
+    exit: Every feature at V3, or explicitly out of scope for 1.0.
+
+areas:
+  - id: CTX
+    name: Context providers
+    features:
+      - {id: CTX-1, name: "UNS Knowledge Graph provider (REST, ETag, change feed)", level: V1, next: M2,
+         check: "A knowledge-graph service implementing the published contract; real updates through the change feed."}
+      - {id: CTX-2, name: "OPC UA address space provider", level: V1, next: M2,
+         check: "Open-source and commercial OPC UA servers, security modes, large address spaces."}
+      - {id: CTX-3, name: "AAS repository provider (AAS API v3, IDTA Time Series)", level: V1, next: M2,
+         check: "Eclipse BaSyx and Eclipse FA³ST repositories with real submodels."}
+      - {id: CTX-4, name: "NGSI-LD broker provider", level: V1, next: M2,
+         check: "Orion-LD, Scorpio and Stellio; @context handling and pagination."}
+      - {id: CTX-5, name: "YAML file provider", level: V1, next: M2,
+         check: "Plant models written by users, not by the tests; clear errors on invalid files."}
+      - {id: CTX-6, name: "Several providers merged into one tree", level: V0, next: M1,
+         check: "Overlapping and conflicting nodes from two providers merge deterministically."}
+      - {id: CTX-7, name: "Context changes picked up without restarting", level: V1, next: M2,
+         check: "Changes made in real providers while ingesting: no lost or duplicated series."}
+
+  - id: SRC
+    name: Time-series sources
+    features:
+      - {id: SRC-1, name: "Clawdite (Orchestrator + HDM)", level: V1, next: M2,
+         check: "A real Clawdite instance: paths, pagination, 31-day chunks, API keys."}
+      - {id: SRC-2, name: "InfluxDB (v1 query API, InfluxQL)", level: V1, next: M2,
+         check: "InfluxDB 1.x, and 2.x and 3.x through their v1-compatible API; tokens."}
+      - {id: SRC-3, name: "TimescaleDB / PostgreSQL", level: V1, next: M2,
+         check: "Real TimescaleDB and PostgreSQL servers (tested so far on PGlite only); hypertables; large tables."}
+      - {id: SRC-4, name: "OPC UA Historical Access", level: V1, next: M2,
+         check: "Servers with historical access; continuation points; server-side limits."}
+      - {id: SRC-5, name: "Kafka", level: V1, next: M2,
+         check: "Apache Kafka (tested so far on a wire-protocol simulator); partitions, retention, offsets by time."}
+      - {id: SRC-6, name: "NGSI-LD temporal API", level: V1, next: M2,
+         check: "Temporal APIs of real brokers; paging of long ranges."}
+      - {id: SRC-7, name: "CSV files in a folder", level: V1, next: M2,
+         check: "Exports from real systems: encodings, separators, large and growing files."}
+      - {id: SRC-8, name: "CSV files on S3-compatible storage", level: V1, next: M2,
+         check: "AWS S3 and MinIO; signed and anonymous access; Range reads."}
+      - {id: SRC-9, name: "Source priority, context hints and dataSource", level: V1, next: M2,
+         check: "Several real sources serving one plant at the same time."}
+
+  - id: BND
+    name: Binding
+    features:
+      - {id: BND-1, name: "Binding by template", level: V1, next: M2,
+         check: "Naming conventions of real plants; missing variables reported."}
+      - {id: BND-2, name: "Mapping view (rule, point, series, last answer)", level: V1, next: M2,
+         check: "The points shown match the requests each real source receives."}
+      - {id: BND-3, name: "Manual mapping (edit, test, save, revert)", level: V1, next: M2,
+         check: "Overrides on real sources, kept across restarts."}
+      - {id: BND-4, name: "Binding health probe and states", level: V1, next: M2,
+         check: "Codes reported by real sources; probe load on large plants."}
+      - {id: BND-5, name: "Misalignment detection (missing signal, renamed asset, source down)", level: V1, next: M2,
+         check: "Real outages and renames in lab systems (tested so far with simulated faults)."}
+      - {id: BND-6, name: "Automatic mapping between context and sources (discovery, proposals with confidence, review)", level: planned, next: M3,
+         check: "Precision and recall against plants mapped by hand; no binding applied without confirmation."}
+
+  - id: CMP
+    name: Ingestion and computation
+    features:
+      - {id: CMP-1, name: "Incremental ingestion with watermarks and initial history", level: V1, next: M2,
+         check: "Late, out-of-order and duplicated points from real sources; restarts in the middle of a cycle."}
+      - {id: CMP-2, name: "One-minute mergeable partials (numeric and state)", level: V1, next: M2,
+         check: "Roll-ups equal a recomputation from raw data on real data sets."}
+      - {id: CMP-3, name: "Functions avg, twa, delta, ratio_in, max", level: V1, next: M2,
+         check: "Results cross-checked with an independent tool on real data."}
+      - {id: CMP-4, name: "Functions count, sum, min, stddev, first, last, duration_in, transitions", level: V0, next: M1,
+         check: "Tests against the reference generator, like the functions above."}
+      - {id: CMP-5, name: "Fixed windows", level: V1, next: M2,
+         check: "Long histories on real data."}
+      - {id: CMP-6, name: "Calendar windows (day, week, month, time zones)", level: V0, next: M1,
+         check: "Week and month boundaries in several time zones."}
+      - {id: CMP-7, name: "Shift windows (across midnight, DST-aware)", level: V0, next: M1,
+         check: "Shifts across midnight and on both daylight saving time changes."}
+      - {id: CMP-8, name: "Rolling windows", level: V0, next: M1,
+         check: "Size and step combinations against the reference."}
+      - {id: CMP-9, name: "Grouping by context level; multi-field signals", level: V1, next: M2,
+         check: "Real hierarchies with uneven depth."}
+      - {id: CMP-10, name: "Derived aggregations (safe formulas)", level: V0, next: M1,
+         check: "Formulas over several KPIs; division by zero and nulls; unsafe expressions rejected."}
+      - {id: CMP-11, name: "Counter resets, gaps and maximum gap", level: V0, next: M1,
+         check: "Resets, rollovers and long gaps give the documented results."}
+      - {id: CMP-12, name: "Dry run: semantic validation and cost estimate", level: V1, next: M2,
+         check: "Estimates compared with the actual cost on large plants."}
+      - {id: CMP-13, name: "Versioned definitions, history rebuild, recomputation", level: V1, next: M2,
+         check: "Rebuilds over long histories; jobs that survive restarts."}
+      - {id: CMP-14, name: "Aggregation-function plug-ins (hot reload)", level: V0, next: M1,
+         check: "Example plug-ins loaded by default; a broken plug-in does not affect the others."}
+
+  - id: API
+    name: REST API
+    features:
+      - {id: API-1, name: "Static REST API and Swagger UI", level: V1, next: M4,
+         check: "Behind authentication and under load."}
+      - {id: API-2, name: "Routes generated for every series and aggregation", level: V1, next: M4,
+         check: "The route set stays consistent through context and definition changes under load."}
+      - {id: API-3, name: "Raw history with LTTB downsampling", level: V0, next: M1,
+         check: "max_points honoured, signal shape kept, states returned as segments."}
+      - {id: API-4, name: "Source failures returned as 502 with the source's code", level: V0, next: M1,
+         check: "Every source type, for every failure the probe knows."}
+      - {id: API-5, name: "Background jobs and event log", level: V0, next: M1,
+         check: "Progress, failures and cancellation of long jobs."}
+
+  - id: MCP
+    name: MCP server
+    features:
+      - {id: MCP-1, name: "General tools (find, read, compute, define)", level: V1, next: M3,
+         check: "Used by real MCP clients and agents; answers checked by the evaluation suite."}
+      - {id: MCP-2, name: "Per-KPI tools generated at runtime (list_changed)", level: V1, next: M3,
+         check: "Clients refresh their tool lists when KPIs change."}
+      - {id: MCP-3, name: "Resources (schema, functions, aggregations, alarms)", level: V0, next: M1,
+         check: "Read and template resources through a real client."}
+      - {id: MCP-4, name: "Per-KPI tool modes (all, tagged, none)", level: V0, next: M1,
+         check: "Each mode exposes the documented tools; effect on accuracy measured in M3."}
+      - {id: MCP-5, name: "KPIs and alarm rules defined by agents, with a dry run", level: V1, next: M3,
+         check: "Agents propose valid definitions; the dry run stops the wrong ones."}
+
+  - id: ALM
+    name: Alarms
+    features:
+      - {id: ALM-1, name: "Rules on signals and on aggregations", level: V1, next: M2,
+         check: "Real signals: one alarm per signal or per group."}
+      - {id: ALM-2, name: "Condition: greater than", level: V1, next: M2,
+         check: "Real signals near the limit."}
+      - {id: ALM-3, name: "Other conditions (less than, or equal, equal, different, states, no new value)", level: V0, next: M1,
+         check: "Each condition, on numbers and on states."}
+      - {id: ALM-4, name: "Delay and deadband", level: V0, next: M1,
+         check: "Chattering signals; delay and deadband in both directions."}
+      - {id: ALM-5, name: "ISA-18.2 life cycle and acknowledgement (REST, MCP)", level: V1, next: M4,
+         check: "Acknowledgement by authenticated users, with an audit trail."}
+      - {id: ALM-6, name: "Delivery on retained MQTT topics", level: V1, next: M2,
+         check: "Mosquitto, EMQX and HiveMQ; TLS and credentials; last will."}
+      - {id: ALM-7, name: "Rule editor and preview (dry run)", level: V1, next: M2,
+         check: "Previews match the alarms raised on real data."}
+
+  - id: GUI
+    name: Web console
+    features:
+      - {id: GUI-1, name: "Every page and action of the console", level: V0, next: M1,
+         check: "Browser tests of the main flows."}
+      - {id: GUI-2, name: "Responsive layout (desktop, tablet, phone)", level: V0, next: M1,
+         check: "Main browsers and screen sizes."}
+      - {id: GUI-3, name: "Accessibility", level: unverified, next: M4,
+         check: "WCAG 2.1 AA audit."}
+
+  - id: OPS
+    name: Operations
+    features:
+      - {id: OPS-1, name: "Local run with the simulators (run_all.py)", level: V0, next: M1,
+         check: "Clean start and stop on Linux, macOS and Windows."}
+      - {id: OPS-2, name: "Docker Compose", level: unverified, next: M1,
+         check: "Brought up from scratch in CI; console, REST, MCP and MQTT reachable."}
+      - {id: OPS-3, name: "Persistence across restarts (database, adapters, mappings, rules)", level: V0, next: M1,
+         check: "Nothing lost or duplicated after a restart, including during a job."}
+      - {id: OPS-4, name: "Adapter plug-ins (hot reload)", level: V0, next: M1,
+         check: "The example plug-in and a broken one, reloaded without restarting."}
+      - {id: OPS-5, name: "Performance and scale", level: unverified, next: M4,
+         check: "Published limits: signals, sampling rates, history length, number of KPIs."}
+      - {id: OPS-6, name: "Long-running stability", level: unverified, next: M4,
+         check: "Soak tests lasting several weeks: memory, database growth, retention."}

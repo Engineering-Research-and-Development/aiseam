@@ -1,0 +1,25 @@
+/* Status badges of the roadmap, shared by the landing page and the documentation.
+   On the landing page there is no Starlight theme, so the light colours apply. */
+.ai-badge {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-family: var(--sl-font-mono, var(--font-mono, ui-monospace, monospace));
+  font-size: var(--sl-text-xs, 0.75rem);
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  line-height: 1.6;
+}
+.lv-V3 { background: color-mix(in srgb, #1f8a3c 16%, transparent); color: #17652d; border-color: color-mix(in srgb, #1f8a3c 40%, transparent); }
+.lv-V2 { background: color-mix(in srgb, #0b7ea3 16%, transparent); color: #0b5f7a; border-color: color-mix(in srgb, #0b7ea3 40%, transparent); }
+.lv-V1 { background: color-mix(in srgb, #a9c8d2 45%, transparent); color: #0b3a4a; border-color: color-mix(in srgb, #5f8f9e 45%, transparent); }
+.lv-V0 { background: color-mix(in srgb, #e85d04 14%, transparent); color: #a34103; border-color: color-mix(in srgb, #e85d04 40%, transparent); }
+.lv-unverified { background: color-mix(in srgb, #77898f 14%, transparent); color: #46595f; border-color: color-mix(in srgb, #77898f 40%, transparent); }
+.lv-planned { background: transparent; color: #46595f; border: 1px dashed #77898f; }
+:root[data-theme='dark'] .lv-V3 { color: #6fd38c; }
+:root[data-theme='dark'] .lv-V2 { color: #7fd0ea; }
+:root[data-theme='dark'] .lv-V1 { color: #cfe7ef; background: color-mix(in srgb, #a9c8d2 22%, transparent); }
+:root[data-theme='dark'] .lv-V0 { color: #ffb27d; }
+:root[data-theme='dark'] .lv-unverified,
+:root[data-theme='dark'] .lv-planned { color: #c2d3d8; }

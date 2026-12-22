@@ -1,0 +1,281 @@
+---
+/**
+ * Every feature of the roadmap with its status, the milestone in which it moves up and what its
+ * validation must show. Filters by area, by status and by text.
+ */
+import { countBy, features, roadmap, statusOf, statuses, tagOf } from '../data/roadmap'
+
+const counts = countBy(features)
+---
+
+<div class="mx not-content" data-roadmap-matrix>
+  <div class="mx-filters" role="group" aria-label="Filter the features">
+    <div class="mx-chips" data-filter="area">
+      <button type="button" class="mx-chip is-on" data-value="" aria-pressed="true">All areas</button>
+      {
+        roadmap.areas.map((a) => (
+          <button type="button" class="mx-chip" data-value={a.id} title={a.name} aria-pressed="false">
+            {a.name}
+          </button>
+        ))
+      }
+    </div>
+    <div class="mx-chips" data-filter="level">
+      <button type="button" class="mx-chip is-on" data-value="" aria-pressed="true">All statuses</button>
+      {
+        statuses
+          .filter((s) => counts.get(s.id))
+          .map((s) => (
+            <button type="button" class="mx-chip" data-value={s.id} title={s.name} aria-pressed="false">
+              <span class:list={['ai-badge', `lv-${s.id}`]}>{tagOf(s.id)}</span>
+              <span class="mx-n">{counts.get(s.id)}</span>
+            </button>
+          ))
+      }
+    </div>
+    <input type="search" class="mx-search" placeholder="Search features" aria-label="Search features" />
+  </div>
+
+  <div class="mx-wrap">
+    <table class="mx-table">
+      <thead>
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Feature</th>
+          <th scope="col">Status</th>
+          <th scope="col">Next</th>
+          <th scope="col">Validation must show</th>
+        </tr>
+      </thead>
+      {
+        roadmap.areas.map((a) => (
+          <tbody data-area={a.id}>
+            <tr class="mx-area">
+              <th colspan="5" scope="rowgroup">
+                {a.id} · {a.name}
+              </th>
+            </tr>
+            {a.features.map((f) => (
+              <tr data-level={f.level}>
+                <td class="mx-id">{f.id}</td>
+                <td class="mx-name">{f.name}</td>
+                <td>
+                  <span class:list={['ai-badge', `lv-${f.level}`]} title={statusOf(f.level).name}>
+                    {tagOf(f.level)}
+                  </span>
+                </td>
+                <td class="mx-next">
+                  <a href={`#milestone-${f.next.toLowerCase()}`}>{f.next}</a>
+                </td>
+                <td class="mx-check">{f.check}</td>
+              </tr>
+            ))}
+          </tbody>
+        ))
+      }
+    </table>
+  </div>
+  <p class="mx-empty" hidden>No feature matches the filters.</p>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-roadmap-matrix]')) {
+    const state: Record<string, string> = { area: '', level: '', text: '' }
+    const groups = [...root.querySelectorAll<HTMLElement>('tbody[data-area]')]
+    const empty = root.querySelector<HTMLElement>('.mx-empty')!
+
+    const apply = () => {
+      let shown = 0
+      for (const g of groups) {
+        let inGroup = 0
+        for (const row of g.querySelectorAll<HTMLElement>('tr[data-level]')) {
+          const ok =
+            (!state.area || g.dataset.area === state.area) &&
+            (!state.level || row.dataset.level === state.level) &&
+            (!state.text || (row.textContent ?? '').toLowerCase().includes(state.text))
+          row.hidden = !ok
+          if (ok) inGroup++
+        }
+        g.hidden = inGroup === 0
+        shown += inGroup
+      }
+      empty.hidden = shown > 0
+    }
+
+    for (const group of root.querySelectorAll<HTMLElement>('[data-filter]')) {
+      const key = group.dataset.filter!
+      group.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button')
+        if (!btn) return
+        for (const b of group.querySelectorAll('button')) {
+          b.classList.toggle('is-on', b === btn)
+          b.setAttribute('aria-pressed', String(b === btn))
+        }
+        state[key] = btn.dataset.value ?? ''
+        apply()
+      })
+    }
+    root.querySelector<HTMLInputElement>('.mx-search')!.addEventListener('input', (e) => {
+      state.text = (e.target as HTMLInputElement).value.trim().toLowerCase()
+      apply()
+    })
+  }
+</script>
+
+<style>
+  .mx {
+    --mx-border: var(--sl-color-gray-5, #d0dadd);
+    --mx-muted: var(--sl-color-gray-3, #46595f);
+    --mx-text: var(--sl-color-white, #11262d);
+    --mx-bg: var(--sl-color-black, #ffffff);
+    --mx-soft: var(--sl-color-gray-6, #eef4f6);
+    --mx-accent: var(--sl-color-accent, #0d5e78);
+    margin-block: 1.25rem;
+  }
+  .mx-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+    align-items: center;
+    margin-bottom: 0.9rem;
+  }
+  .mx-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .mx-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--mx-muted);
+    background: var(--mx-bg);
+    border: 1px solid var(--mx-border);
+    border-radius: 999px;
+    padding: 0.2rem 0.7rem;
+    cursor: pointer;
+  }
+  .mx-chip:hover {
+    color: var(--mx-text);
+    border-color: var(--mx-accent);
+  }
+  .mx-chip.is-on {
+    color: var(--mx-bg);
+    background: var(--mx-text);
+    border-color: var(--mx-text);
+  }
+  .mx-chip .ai-badge {
+    font-size: 0.7rem;
+  }
+  .mx-n {
+    font-family: var(--sl-font-mono, ui-monospace, Consolas, monospace);
+    font-size: 0.75rem;
+  }
+  .mx-search {
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--mx-border);
+    border-radius: 0.5rem;
+    background: var(--mx-bg);
+    color: var(--mx-text);
+    min-width: 14rem;
+  }
+  .mx-wrap {
+    border: 1px solid var(--mx-border);
+    border-radius: 0.75rem;
+    overflow: hidden;
+  }
+  .mx-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    display: table;
+  }
+  .mx-table thead th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--mx-muted);
+    background: var(--mx-soft);
+    padding: 0.55rem 0.75rem;
+    font-size: 0.82rem;
+    border-bottom: 1px solid var(--mx-border);
+  }
+  .mx-table td {
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--mx-border);
+    vertical-align: top;
+    color: var(--mx-text);
+  }
+  .mx-area th {
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    background: color-mix(in srgb, var(--mx-accent) 9%, var(--mx-bg));
+    color: var(--mx-text);
+    font-weight: 600;
+    border-top: 1px solid var(--mx-border);
+  }
+  .mx-id,
+  .mx-next {
+    font-family: var(--sl-font-mono, ui-monospace, Consolas, monospace);
+    font-size: 0.8rem;
+    white-space: nowrap;
+    color: var(--mx-muted);
+  }
+  .mx-next a {
+    color: var(--mx-accent);
+  }
+  .mx-check {
+    color: var(--mx-muted) !important;
+  }
+  .mx-empty {
+    color: var(--mx-muted);
+    padding: 0.75rem 0;
+  }
+  @media (max-width: 720px) {
+    .mx-search {
+      width: 100%;
+    }
+    .mx-table thead {
+      display: none;
+    }
+    .mx-table,
+    .mx-table tbody,
+    .mx-table tr,
+    .mx-table td,
+    .mx-table th {
+      display: block;
+    }
+    .mx-table tr[data-level] {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 0.15rem 0.6rem;
+      padding: 0.6rem 0.75rem;
+      border-top: 1px solid var(--mx-border);
+    }
+    .mx-table tr[hidden],
+    .mx-table tbody[hidden] {
+      display: none;
+    }
+    .mx-table td {
+      padding: 0;
+      border: 0;
+    }
+    .mx-table td.mx-name {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      font-weight: 600;
+    }
+    .mx-table td.mx-check {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      font-size: 0.85rem;
+    }
+    .mx-table td.mx-next::before {
+      content: 'next ';
+    }
+  }
+</style>

@@ -1,0 +1,51 @@
+# AISEAM + the simulated plant systems + a real TimescaleDB.
+#   docker compose up --build      ->  GUI on http://localhost:8000
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 30
+
+  sims:
+    build: .
+    command: python -m sims.run_sims
+    depends_on:
+      timescaledb: { condition: service_healthy }
+    environment:
+      SIM_BIND: 0.0.0.0
+      SIM_PUBLIC_HOST: sims
+      SIM_KAFKA_ADVERTISED_HOST: sims
+      SIM_OPCUA_ENDPOINT: opc.tcp://0.0.0.0:4840/aiseam/
+      SIM_PG_DSN: postgresql://postgres:postgres@timescaledb:5432/postgres
+      SIM_PG_PUBLIC: postgresql://timescaledb:5432
+      SIM_PERIOD_S: "15"
+      SIM_CSV_DIR: /data/csv                         # the CSV exports, shared with AISEAM's folder source
+    volumes: [csvdata:/data/csv]
+    ports: ["8001-8004:8001-8004", "8010:8010", "8086:8086", "4840:4840", "9092:9092", "1883:1883", "9000:9000"]
+
+  aiseam:
+    build: .
+    ports: ["8000:8000"]
+    depends_on: [sims]
+    environment:
+      AISEAM_SIM_HOST: sims                          # default addresses of every adapter point at the simulators
+      AISEAM_PG_HOST: timescaledb
+      AISEAM_CSV_DIR: /data/csv                      # the same CSV files, read as a folder
+      AISEAM_MQTT_HOST: sims                         # broker that receives the alarms (the plant's own in production)
+      AISEAM_SIM_CONTROL_URL: http://sims:8010
+      AISEAM_SELF_URL: http://127.0.0.1:8000         # the MCP playground calls the server from inside
+      AISEAM_PUBLIC_URL: http://localhost:8000       # URL shown in the GUI and in MCP client configs
+      AISEAM_DB: /data/aiseam.duckdb
+      AISEAM_PLANT_NAME: "Demo assembly plant"   # display name; can be changed later from the GUI
+    volumes:
+      - aiseam-data:/data
+      - csvdata:/data/csv
+
+volumes:
+  aiseam-data:
+  csvdata:

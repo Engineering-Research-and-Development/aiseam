@@ -1,0 +1,79 @@
+# Builds the project website (site/, Astro + Starlight) and publishes it to GitHub Pages.
+# One-time setup: repository Settings → Pages → Build and deployment → Source: "GitHub Actions".
+# This must be the only workflow that deploys to Pages. Do not add the "Deploy static content"
+# template GitHub suggests on that settings page: it uploads the repository root, has no index
+# page, and overwrites this deployment on every push to main.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'docs/**'
+      - 'README.md'
+      - 'scripts/build_roadmap.py'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; never cancel a deployment that is already running.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v5
+
+      # The roadmap block of README.md is generated from docs/roadmap.yml, like the roadmap page.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Check that the README roadmap is up to date
+        working-directory: .
+        run: |
+          pip install pyyaml
+          python scripts/build_roadmap.py --check
+
+      # Site URL and base path of this repository's Pages site (…github.io/<repository>/).
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run build
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          SITE_BASE: ${{ steps.pages.outputs.base_path || '/' }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

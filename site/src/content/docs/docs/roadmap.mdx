@@ -1,0 +1,37 @@
+---
+title: "Roadmap and validation"
+description: "The milestones from the first public release to 1.0, and the validation status of every feature."
+tableOfContents:
+  maxHeadingLevel: 2
+---
+
+import RoadmapSummary from '../../../components/RoadmapSummary.astro'
+import RoadmapMilestones from '../../../components/RoadmapMilestones.astro'
+import RoadmapMatrix from '../../../components/RoadmapMatrix.astro'
+import { roadmap } from '../../../data/roadmap'
+
+<p>{roadmap.intro}</p>
+
+## Where it stands
+
+Each feature has a validation level. A feature moves up one level at a time, in the milestone given in
+the *Next* column of the list below.
+
+<RoadmapSummary />
+
+## Milestones
+
+Milestones have no dates: each one ends when its exit criteria are met.
+
+<RoadmapMilestones />
+
+## Features and their validation
+
+Every feature, its status today, the milestone in which it moves up, and what its validation must show.
+
+<RoadmapMatrix />
+
+:::note
+The roadmap is kept in `docs/roadmap.yml` in the repository. This page and the roadmap section of the
+README are built from that file.
+:::

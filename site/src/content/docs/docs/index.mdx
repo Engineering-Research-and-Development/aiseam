@@ -1,0 +1,74 @@
+---
+title: "Introduction"
+description: "What AISEAM is, the problems it solves and how the documentation is organised."
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+**AISEAM** (Agent-ready Industrial Semantic Engine for Aggregated Metrics) works out what each plant
+signal means from the plant's own model, then computes and serves aggregates (KPIs) defined in those
+terms: to people and applications over a REST API, to AI agents over the Model Context Protocol (MCP),
+with alarms on MQTT.
+
+It combines four capabilities that are usually spread over separate tools:
+
+- **Binding.** AISEAM reads the structure and meaning of the plant from a *context provider* (a UNS
+  knowledge graph, an AAS repository, an OPC UA address space, an NGSI-LD broker or a YAML file) and binds
+  every signal to the *time-series source* that holds its history (Clawdite, InfluxDB, TimescaleDB, OPC UA
+  historical access, Kafka, the NGSI-LD temporal API, CSV files in a folder or on S3), through name
+  templates instead of hard-coded addresses.
+- **Computation.** Values are ingested incrementally into one-minute mergeable partials. KPIs are
+  versioned JSON definitions over fixed, calendar, shift or rolling windows, grouped by any level of the
+  plant, and kept up to date.
+- **Delivery.** Every series and every KPI gets a REST route and, optionally, an MCP tool generated at
+  runtime. General MCP tools let agents find signals by meaning, compute on the fly and define new KPIs
+  with a dry run first.
+- **Alarms.** Rules on signals or on KPIs follow the ISA-18.2 life cycle and are delivered over REST, MCP
+  and retained MQTT topics.
+
+Every adapter is plug and play from the web console: change the context provider or the source and AISEAM
+re-binds, re-ingests and recomputes the KPI histories by itself, without restarting.
+
+:::caution[First public release]
+AISEAM is at version 0.2. Its features are implemented and checked against the bundled simulators, but
+none has been validated against real products or on a real plant yet. See
+[Roadmap and validation](roadmap/) for the status of each feature, and
+[Configuration and deployment](architecture/configuration/) before exposing an instance to a network:
+there is no authentication yet.
+:::
+
+## Who it is for
+
+| Role | What they do with AISEAM |
+|---|---|
+| **Process and plant engineers** | Define KPIs and alarm rules in the plant's terms (lines, machines, signals), from the console. |
+| **Integration engineers** | Connect the plant's context providers and time-series stores, check the mapping and the binding health. |
+| **Application developers** | Read KPIs, series and alarms through the REST API, or subscribe to the alarms on MQTT. |
+| **AI agent builders** | Connect an MCP client: the agent finds signals by meaning, reads and computes KPIs, proposes new ones. |
+| **Operators** | Follow the alarms in force and acknowledge them, in the console or through an agent. |
+
+## How the documentation is organised
+
+<CardGrid>
+  <LinkCard title="Quick start" href="getting-started/" description="Run AISEAM and a simulated plant on your machine." />
+  <LinkCard title="Roadmap and validation" href="roadmap/" description="Milestones, and the validation status of every feature." />
+  <LinkCard title="Concepts" href="concepts/context-and-sources/" description="Context, sources, binding, aggregations and alarms." />
+  <LinkCard title="MCP for AI agents" href="interfaces/mcp/" description="Tools, resources and how to connect an agent." />
+  <LinkCard title="Adapters" href="adapters/" description="The built-in context providers and sources, CSV on S3, plug-ins." />
+  <LinkCard title="Architecture" href="architecture/overview/" description="Components, data flow, configuration and the simulated plant." />
+</CardGrid>
+
+## Towards data products
+
+AISEAM can be a tool for building data products. The BDVA paper
+[*AI-ready Data Products*](https://bdva.eu/blog/ai-ready-data-products/) (v1.0, December 2025) looks at how
+data can be packaged as products ready to be used by AI. AISEAM already serves KPIs defined in the plant's
+own terms, kept up to date, each with its definition, unit and version, over REST and MCP. Standard metadata,
+licence and usage terms, provenance, ownership, quality indicators and publication in catalogues and data
+spaces are still missing: they are planned in [milestone M5](roadmap/#milestone-m5).
+
+## Open source
+
+AISEAM is released under the
+[GNU Affero General Public License v3](https://www.gnu.org/licenses/agpl-3.0.html). The source code and
+the issue tracker are on GitHub.

@@ -1,0 +1,86 @@
+/* AISEAM brand: petrol #0b3a4a (primary) and orange #e85d04 (accent), as in the web console
+   (aiseam/web/styles.css). IBM Plex Sans for text, Plex Sans Condensed for headings, Plex Mono for code. */
+:root {
+  --ai-petrol: #0b3a4a;
+  --ai-petrol-950: #072730;
+  --ai-petrol-700: #0d5e78;
+  --ai-petrol-600: #0b7ea3;
+  --ai-petrol-300: #a9c8d2;
+  --ai-petrol-100: #e1edf1;
+  --ai-orange: #e85d04;
+  --ai-orange-ink: #a34103;
+  --ai-orange-line: #f5c29c;
+  --ai-orange-soft: #fdede2;
+
+  --sl-font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sl-font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --ai-font-heading: 'IBM Plex Sans Condensed', 'IBM Plex Sans', 'Arial Narrow', sans-serif;
+
+  /* Dark theme (Starlight default) */
+  --sl-color-accent-low: #0a3341;
+  --sl-color-accent: #4fb0cf;
+  --sl-color-accent-high: #cfe7ef;
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #e9f2f4;
+  --sl-color-gray-2: #c2d3d8;
+  --sl-color-gray-3: #8aa2aa;
+  --sl-color-gray-4: #587078;
+  --sl-color-gray-5: #34494f;
+  --sl-color-gray-6: #182c33;
+  --sl-color-black: #0c1a1f;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #e1edf1;
+  --sl-color-accent: #0d5e78;
+  --sl-color-accent-high: #0b3a4a;
+  --sl-color-white: #11262d;
+  --sl-color-gray-1: #1b3139;
+  --sl-color-gray-2: #2d444b;
+  --sl-color-gray-3: #46595f;
+  --sl-color-gray-4: #77898f;
+  --sl-color-gray-5: #c3d0d4;
+  --sl-color-gray-6: #e8eff1;
+  --sl-color-gray-7: #f3f7f8;
+  --sl-color-black: #ffffff;
+}
+
+/* Headings and the site title in the condensed cut, like the console and the logo */
+.sl-markdown-content :is(h1, h2, h3, h4),
+h1#_top,
+.site-title {
+  font-family: var(--ai-font-heading);
+  font-weight: 600;
+}
+.site-title {
+  letter-spacing: 0.04em;
+}
+.site-title img {
+  height: 1.75rem;
+  width: auto;
+}
+
+/* Diagrams and screenshots embedded in docs pages */
+.ai-figure {
+  margin-block: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.75rem;
+  background: var(--sl-color-gray-7, var(--sl-color-black));
+}
+.ai-figure svg,
+.ai-figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.ai-figure img {
+  border-radius: 0.4rem;
+  border: 1px solid var(--sl-color-gray-5);
+}
+.ai-figure figcaption {
+  margin-top: 0.5rem;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-3);
+  text-align: center;
+}

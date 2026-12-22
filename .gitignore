@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Runtime data: database, logs and the CSV exports written by the simulators
+/data/
+*.duckdb
+*.duckdb.wal
+
+# Node.js (PGlite, used by the TimescaleDB simulator)
+node_modules/
+
+# Local settings and secrets
+.env
+.env.*
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

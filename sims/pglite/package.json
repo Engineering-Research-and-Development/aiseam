@@ -1,0 +1,10 @@
+{
+  "name": "aiseam-pglite-sim",
+  "private": true,
+  "type": "module",
+  "description": "PostgreSQL (PGlite, WASM) exposed on the wire protocol, used by the TimescaleDB simulator",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4"
+  }
+}

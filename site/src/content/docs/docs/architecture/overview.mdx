@@ -1,0 +1,74 @@
+---
+title: "Architecture overview"
+description: "The components of AISEAM, the data flow from the sources to the outputs, and the repository layout."
+---
+
+import ArchitectureDiagram from '../../../../components/ArchitectureDiagram.astro'
+
+AISEAM is one Python service. It serves the REST API, the MCP server and the web console, keeps its data in
+an embedded DuckDB database, reads the plant's structure from context providers and its values from
+time-series sources, and publishes alarms to an MQTT broker.
+
+<figure class="ai-figure">
+  <ArchitectureDiagram />
+  <figcaption>Logical architecture. The dashed box is optional.</figcaption>
+</figure>
+
+## Technology stack
+
+| Layer | Technology |
+|---|---|
+| Service | Python 3.12, FastAPI on Uvicorn, Pydantic |
+| Storage | DuckDB, embedded (one file) |
+| AI agents | MCP Python SDK, streamable HTTP, stateless |
+| Alarms | paho-mqtt |
+| Adapters | httpx, asyncua (OPC UA), psycopg (PostgreSQL), pandas, PyYAML |
+| Web console | Plain HTML, CSS and JavaScript, IBM Plex fonts; no build step |
+| Simulators | Python, amqtt (MQTT broker), PGlite (PostgreSQL in WebAssembly, Node.js) |
+
+## Modules
+
+| Module | Responsibility |
+|---|---|
+| **Adapters** (`aiseam/adapters/`) | The two ports, the built-in context providers and sources, adapter instances, priority and presets, plug-in loading. |
+| **Catalog** (`aiseam/catalog.py`) | The merged context tree, selectors, template rendering and binding of every leaf to a source, manual mappings. |
+| **Binding health** | Periodic probe of every leaf on its source, states, history and the simulated faults. |
+| **Ingestion** | Incremental reads from the sources, watermarks, initial history, one-minute partials. |
+| **Functions** (`aiseam/functions.py`) | The catalogue of aggregation functions, as SQL expressions over the partials; function plug-ins. |
+| **Windows** (`aiseam/windows.py`) | Fixed, calendar, shift and rolling windows, time zones and daylight saving time. |
+| **Aggregations** (`aiseam/aggregations.py`) | Definitions and versions, dry run and cost estimate, results, background rebuilds; derived aggregations (`aiseam/expressions.py`). |
+| **Alarms** (`aiseam/alarms.py`, `aiseam/mqtt_alarms.py`) | Rules, evaluation after each ingestion cycle, ISA-18.2 life cycle, history, MQTT output. |
+| **REST API** (`aiseam/main.py`) | Static routes, routes generated at runtime, the web console. |
+| **MCP server** (`aiseam/mcp_server.py`) | General tools, alarm tools, per-KPI tools generated at runtime, resources. |
+| **Runtime** (`aiseam/runtime.py`) | Wires the modules together, runs the ingestion loop and the background jobs, notifies changes. |
+
+## Data flow
+
+1. **Context.** The context providers give a snapshot of the plant; the catalog merges them into one tree.
+   When a provider reports a new version, the tree is rebuilt and the changes are applied.
+2. **Binding.** Every leaf is bound to a source: manual mapping first, then the provider's hint, then the
+   first source in priority order whose rule can serve it.
+3. **Ingestion.** Every cycle (10 seconds by default), the new points of every bound series are read from its
+   source and rolled up into one-minute partials in DuckDB.
+4. **Aggregation.** Each aggregation brings its results up to date at its own pace (`refresh_s`), from the
+   partials only.
+5. **Alarms.** The rules are evaluated on the latest values and results; transitions are stored and
+   published.
+6. **Delivery.** REST and MCP serve the results and the alarms from DuckDB, and the raw history of a series
+   live from its source; the generated routes and tools follow every change of the context, the adapters
+   and the definitions.
+
+## Repository layout
+
+```
+aiseam/            the service: FastAPI app, catalog, ingestion, aggregations, alarms, MCP server
+  adapters/        context providers and time-series sources
+  web/             the web console (HTML, CSS, JavaScript; IBM Plex fonts)
+sims/              simulators of every supported system, all serving one deterministic plant
+plugins/           example plug-ins (an adapter, aggregation functions)
+tests/             end-to-end, unit and matrix tests
+scripts/           adapter smoke test, roadmap and OpenAPI generators
+docs/              logo, screenshots and the roadmap (roadmap.yml)
+site/              this website (Astro + Starlight)
+run_all.py         starts the simulators and AISEAM locally
+```

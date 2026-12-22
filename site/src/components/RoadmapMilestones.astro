@@ -1,0 +1,248 @@
+---
+/**
+ * The milestones of the roadmap. `compact` draws one step per milestone (landing page); the full
+ * version lists the content and the exit criteria of each one (roadmap page).
+ */
+import { roadmap } from '../data/roadmap'
+
+interface Props {
+  compact?: boolean
+}
+const { compact = false } = Astro.props
+const ms = roadmap.milestones
+---
+
+{
+  compact ? (
+    <ol class="rm-steps not-content">
+      {ms.map((m) => (
+        <li class:list={['rm-step', { 'is-current': m.current }]}>
+          <span class="rm-dot" aria-hidden="true" />
+          <span class="rm-id">
+            {m.id} · {m.version}
+          </span>
+          <b>{m.title}</b>
+          {m.current && <span class="rm-now">we are here</span>}
+        </li>
+      ))}
+    </ol>
+  ) : (
+    <ol class="rm-timeline not-content">
+      {ms.map((m) => (
+        <li class:list={['rm-ms', { 'is-current': m.current }]} id={`milestone-${m.id.toLowerCase()}`}>
+          <div class="rm-head">
+            <span class="rm-id">{m.id}</span>
+            <span class="rm-ver">{m.version}</span>
+            <h3>{m.title}</h3>
+            {m.current && <span class="rm-now">current</span>}
+          </div>
+          <p class="rm-goal">{m.goal}</p>
+          <details open={m.current}>
+            <summary>What it contains</summary>
+            <ul>
+              {m.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            <p class="rm-exit">
+              <b>Exit criteria:</b> {m.exit}
+            </p>
+          </details>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+<style>
+  .rm-steps,
+  .rm-timeline {
+    --rm-border: var(--sl-color-gray-5, #d0dadd);
+    --rm-muted: var(--sl-color-gray-3, #46595f);
+    --rm-text: var(--sl-color-white, #11262d);
+    --rm-bg: var(--sl-color-black, #ffffff);
+    --rm-soft: var(--sl-color-gray-6, #eef4f6);
+    --rm-accent: var(--sl-color-accent, #0d5e78);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .rm-id {
+    font-family: var(--sl-font-mono, ui-monospace, Consolas, monospace);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #c2560a;
+  }
+  .rm-now {
+    font-family: var(--sl-font-mono, ui-monospace, Consolas, monospace);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #fff;
+    background: #e85d04;
+    border-radius: 999px;
+    padding: 0.05rem 0.55rem;
+  }
+
+  /* compact: one step per milestone */
+  .rm-steps {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.5rem;
+    position: relative;
+  }
+  .rm-steps::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 9px;
+    height: 2px;
+    background: var(--rm-border);
+  }
+  .rm-step {
+    position: relative;
+    display: grid;
+    gap: 0.15rem;
+    align-content: start;
+    justify-items: start;
+    padding-top: 1.7rem;
+    font-size: 0.95rem;
+    line-height: 1.3;
+    color: var(--rm-text);
+  }
+  .rm-dot {
+    position: absolute;
+    top: 2px;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--rm-bg);
+    border: 2px solid var(--rm-accent);
+  }
+  .rm-step.is-current .rm-dot {
+    background: #e85d04;
+    border-color: #e85d04;
+    box-shadow: 0 0 0 5px rgba(232, 93, 4, 0.2);
+  }
+  .rm-step .rm-now {
+    margin-top: 0.3rem;
+  }
+
+  /* full: one card per milestone on a vertical line */
+  .rm-timeline {
+    display: grid;
+    gap: 0.9rem;
+    position: relative;
+    margin-block: 1.5rem;
+  }
+  .rm-timeline::before {
+    content: '';
+    position: absolute;
+    left: 11px;
+    top: 12px;
+    bottom: 12px;
+    width: 2px;
+    background: var(--rm-border);
+  }
+  .rm-ms {
+    position: relative;
+    margin: 0 0 0 2.25rem;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--rm-border);
+    border-radius: 0.75rem;
+    background: var(--rm-bg);
+  }
+  .rm-ms::before {
+    content: '';
+    position: absolute;
+    left: calc(-2.25rem + 4px);
+    top: 1.15rem;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--rm-bg);
+    border: 2px solid var(--rm-accent);
+  }
+  .rm-ms.is-current {
+    border-color: #e85d04;
+    box-shadow: 0 0 0 1px #e85d04;
+  }
+  .rm-ms.is-current::before {
+    background: #e85d04;
+    border-color: #e85d04;
+  }
+  .rm-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.75rem;
+  }
+  .rm-head h3 {
+    margin: 0;
+    font-family: var(--ai-font-heading, inherit);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--rm-text);
+  }
+  .rm-ver {
+    font-family: var(--sl-font-mono, ui-monospace, Consolas, monospace);
+    font-size: 0.78rem;
+    color: var(--rm-muted);
+    background: var(--rm-soft);
+    border-radius: 4px;
+    padding: 0 0.4rem;
+  }
+  .rm-goal {
+    margin: 0.35rem 0 0.4rem;
+    color: var(--rm-muted);
+  }
+  .rm-ms summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--rm-accent);
+    font-size: 0.92rem;
+  }
+  .rm-ms ul {
+    margin: 0.6rem 0 0.5rem;
+    padding-left: 1.2rem;
+    color: var(--rm-text);
+    font-size: 0.95rem;
+  }
+  .rm-ms li + li {
+    margin-top: 0.3rem;
+  }
+  .rm-exit {
+    margin: 0.5rem 0 0.2rem;
+    padding: 0.5rem 0.75rem;
+    border-left: 3px solid var(--rm-accent);
+    background: var(--rm-soft);
+    font-size: 0.92rem;
+    color: var(--rm-text);
+  }
+
+  @media (max-width: 900px) {
+    .rm-steps {
+      grid-template-columns: 1fr;
+      gap: 0.6rem;
+    }
+    .rm-steps::before {
+      left: 7px;
+      right: auto;
+      top: 4px;
+      bottom: 4px;
+      width: 2px;
+      height: auto;
+    }
+    .rm-step {
+      padding: 0 0 0 1.75rem;
+      grid-template-columns: auto 1fr auto;
+      align-items: baseline;
+      gap: 0.6rem;
+    }
+    .rm-step .rm-now {
+      margin: 0;
+    }
+  }
+</style>

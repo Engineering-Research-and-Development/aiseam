@@ -1,0 +1,181 @@
+---
+/**
+ * Logical architecture of AISEAM. Colours follow the Starlight theme variables when rendered in the
+ * docs and fall back to the light palette on the landing page.
+ */
+const clients = [
+  { x: 40, title: 'People and applications', sub: 'REST /api/v1 · Swagger UI', label: 'HTTP · JSON' },
+  { x: 345, title: 'AI agents', sub: 'MCP client · streamable HTTP', label: '/mcp' },
+  { x: 650, title: 'Operators', sub: 'Web console in the browser', label: 'console · REST' },
+]
+const modules = [
+  ['Adapters', 'Context providers · sources · plug-ins'],
+  ['Catalog and binding', 'Merged context · templates · overrides'],
+  ['Binding health', 'Probe · states · the source’s answer'],
+  ['Ingestion', 'Watermarks · one-minute partials'],
+  ['Aggregations', 'Versioned definitions · windows · jobs'],
+  ['Alarms', 'Rules · ISA-18.2 life cycle'],
+  ['REST API', 'Static and generated routes · OpenAPI'],
+  ['MCP server', 'Tools · resources · per-KPI tools'],
+  ['Web console', 'Plain HTML, CSS and JavaScript'],
+]
+const infra = [
+  { title: 'DuckDB', sub: ['embedded store', 'required'], dir: 'both', kind: 'required' },
+  { title: 'Context providers', sub: ['UNS KG · OPC UA · AAS', 'NGSI-LD · YAML'], dir: 'up', kind: 'input' },
+  { title: 'Time-series sources', sub: ['Clawdite · InfluxDB · Timescale', 'OPC UA · Kafka · NGSI-LD · CSV'], dir: 'up', kind: 'input' },
+  { title: 'MQTT broker', sub: ['alarms', 'optional'], dir: 'down', kind: 'optional' },
+]
+const infraW = 209
+const infraGap = 14.67
+---
+
+<svg class="ad" viewBox="0 0 960 548" role="img" aria-labelledby="ad-title">
+  <title id="ad-title">
+    AISEAM architecture: people and applications use the REST API, AI agents the MCP server and operators
+    the web console. The AISEAM service is made of nine modules. It keeps its data in an embedded DuckDB
+    database, reads structure from context providers and values from time-series sources, and publishes
+    alarms to an MQTT broker.
+  </title>
+  <defs>
+    <marker id="ad-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="ad-arrowhead"></path>
+    </marker>
+  </defs>
+
+  {
+    clients.map((c) => (
+      <g>
+        <rect x={c.x} y="20" width="270" height="70" rx="12" class="ad-client" />
+        <text x={c.x + 135} y="49" text-anchor="middle" class="ad-title">{c.title}</text>
+        <text x={c.x + 135} y="70" text-anchor="middle" class="ad-sub">{c.sub}</text>
+        <line x1={c.x + 135} y1="92" x2={c.x + 135} y2="146" class="ad-line" marker-end="url(#ad-arrow)" marker-start="url(#ad-arrow)" />
+        <text x={c.x + 145} y="123" class="ad-label">{c.label}</text>
+      </g>
+    ))
+  }
+
+  <rect x="40" y="148" width="880" height="252" rx="16" class="ad-backend"></rect>
+  <text x="62" y="176" class="ad-backend-title">AISEAM service</text>
+  <text x="898" y="176" text-anchor="end" class="ad-sub">Python · FastAPI · MCP SDK · DuckDB</text>
+
+  {
+    modules.map(([title, sub], i) => {
+      const col = i % 3
+      const row = Math.floor(i / 3)
+      const x = 62 + col * 285
+      const y = 192 + row * 68
+      return (
+        <g>
+          <rect x={x} y={y} width="266" height="56" rx="10" class="ad-module" />
+          <text x={x + 14} y={y + 23} class="ad-title ad-module-title">{title}</text>
+          <text x={x + 14} y={y + 42} class="ad-sub">{sub}</text>
+        </g>
+      )
+    })
+  }
+
+  {
+    infra.map((b, i) => {
+      const x = 40 + i * (infraW + infraGap)
+      const cx = x + infraW / 2
+      const up = b.dir === 'up'
+      return (
+        <g>
+          <line
+            x1={cx}
+            y1={up ? 446 : 402}
+            x2={cx}
+            y2={up ? 402 : 446}
+            class="ad-line ad-line-soft"
+            marker-end="url(#ad-arrow)"
+            marker-start={b.dir === 'both' ? 'url(#ad-arrow)' : undefined}
+          />
+          <rect x={x} y="448" width={infraW} height="80" rx="12" class:list={['ad-infra', `ad-${b.kind}`]} />
+          <text x={cx} y="474" text-anchor="middle" class="ad-title">{b.title}</text>
+          <text x={cx} y="494" text-anchor="middle" class="ad-sub ad-small">{b.sub[0]}</text>
+          <text x={cx} y="511" text-anchor="middle" class="ad-sub ad-small">{b.sub[1]}</text>
+        </g>
+      )
+    })
+  }
+</svg>
+
+<style>
+  .ad {
+    --ad-surface: var(--sl-color-gray-6, #eef4f6);
+    --ad-surface-2: var(--sl-color-black, #ffffff);
+    --ad-text: var(--sl-color-white, #11262d);
+    --ad-muted: var(--sl-color-gray-3, #46595f);
+    --ad-border: var(--sl-color-gray-5, #c3d0d4);
+    --ad-accent: var(--sl-color-accent, #0d5e78);
+    --ad-orange: #e85d04;
+    width: 100%;
+    height: auto;
+    display: block;
+    font-family: var(--sl-font, var(--font-sans, system-ui, sans-serif));
+  }
+  .ad-client {
+    fill: var(--ad-surface-2);
+    stroke: var(--ad-border);
+    stroke-width: 1.5;
+  }
+  .ad-backend {
+    fill: color-mix(in srgb, var(--ad-accent) 7%, var(--ad-surface-2));
+    stroke: var(--ad-accent);
+    stroke-width: 1.5;
+  }
+  .ad-module {
+    fill: var(--ad-surface-2);
+    stroke: color-mix(in srgb, var(--ad-accent) 35%, var(--ad-border));
+  }
+  .ad-infra {
+    fill: var(--ad-surface);
+    stroke: var(--ad-border);
+  }
+  .ad-required {
+    stroke: var(--ad-accent);
+  }
+  .ad-input {
+    stroke: color-mix(in srgb, var(--ad-orange) 55%, var(--ad-border));
+  }
+  .ad-optional {
+    stroke-dasharray: 5 4;
+  }
+  .ad-title {
+    font-size: 15px;
+    font-weight: 650;
+    fill: var(--ad-text);
+  }
+  .ad-module-title {
+    font-size: 14.5px;
+  }
+  .ad-backend-title {
+    font-size: 16px;
+    font-weight: 750;
+    fill: var(--ad-accent);
+  }
+  .ad-sub {
+    font-size: 12.5px;
+    fill: var(--ad-muted);
+  }
+  .ad-small {
+    font-size: 11.5px;
+  }
+  .ad-label {
+    font-size: 12px;
+    font-weight: 600;
+    fill: var(--ad-muted);
+    font-family: var(--sl-font-mono, ui-monospace, 'Cascadia Code', Consolas, monospace);
+  }
+  .ad-line {
+    stroke: var(--ad-accent);
+    stroke-width: 1.8;
+  }
+  .ad-line-soft {
+    stroke: var(--ad-muted);
+    stroke-width: 1.4;
+  }
+  .ad-arrowhead {
+    fill: var(--ad-accent);
+  }
+</style>

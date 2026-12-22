@@ -1,0 +1,19 @@
+# AISEAM
+fastapi>=0.115
+uvicorn>=0.30
+httpx>=0.27
+pydantic>=2.7
+duckdb>=1.1
+pandas>=2.2
+tzdata>=2024.1
+mcp>=2.3,<3
+paho-mqtt>=2.1  # alarms on MQTT
+# adapters
+asyncua>=2.0
+kafka-python>=3.0  # the Kafka simulator uses its protocol classes
+psycopg[binary]>=3.2
+pyyaml>=6.0
+# simulators
+amqtt>=0.11  # the plant's MQTT broker in the PoC
+# tests
+pytest>=8

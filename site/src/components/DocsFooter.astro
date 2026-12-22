@@ -1,0 +1,27 @@
+---
+// Starlight footer (edit link, pagination) followed by the licence notice.
+import Default from '@astrojs/starlight/components/Footer.astro'
+import { repo } from '../site'
+---
+
+<Default><slot /></Default>
+<div class="ai-docs-footer">
+  <p>
+    AISEAM is open source under the
+    <a href={`${repo}/blob/HEAD/LICENSE`}>GNU AGPL v3</a>
+    · © 2026 Engineering - Ingegneria Informatica S.p.A.
+  </p>
+</div>
+
+<style>
+  .ai-docs-footer {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--sl-color-hairline);
+    color: var(--sl-color-gray-3);
+  }
+  .ai-docs-footer > p {
+    margin: 0;
+    font-size: var(--sl-text-xs);
+  }
+</style>

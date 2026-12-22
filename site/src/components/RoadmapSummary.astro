@@ -1,0 +1,103 @@
+---
+/**
+ * Where the validation stands: one bar with the features by status, and the legend of the statuses.
+ * Used on the landing page and on the roadmap page.
+ */
+import { countBy, features, isLevel, statuses, tagOf } from '../data/roadmap'
+
+const counts = countBy(features)
+const total = features.length
+const phrase = statuses
+  .filter((s) => counts.get(s.id))
+  .map((s) => `${counts.get(s.id)} ${s.name.toLowerCase()}`)
+  .join(', ')
+---
+
+<div class="rs not-content">
+  <p class="rs-head"><b>{total} features</b>: {phrase}.</p>
+  <div class="rs-bar" role="img" aria-label={`${total} features: ${phrase}`}>
+    {
+      statuses
+        .filter((s) => counts.get(s.id))
+        .map((s) => <span class:list={['rs-seg', `seg-${s.id}`]} style={`flex-grow:${counts.get(s.id)}`} title={`${s.name}: ${counts.get(s.id)}`} />)
+    }
+  </div>
+  <ul class="rs-legend">
+    {
+      statuses.map((s) => (
+        <li>
+          <div class="rs-item-head">
+            <span class:list={['ai-badge', `lv-${s.id}`]}>{tagOf(s.id)}</span>
+            {isLevel(s.id) && <b>{s.name}</b>}
+            <span class="rs-count">{counts.get(s.id)} {counts.get(s.id) === 1 ? 'feature' : 'features'}</span>
+          </div>
+          <p>{s.description}</p>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .rs {
+    --rs-border: var(--sl-color-gray-5, #d0dadd);
+    --rs-muted: var(--sl-color-gray-3, #46595f);
+    --rs-bg: var(--sl-color-black, #ffffff);
+    border: 1px solid var(--rs-border);
+    border-radius: 0.75rem;
+    padding: 1.1rem 1.25rem;
+    background: var(--rs-bg);
+  }
+  .rs-head {
+    margin: 0 0 0.6rem;
+  }
+  .rs-bar {
+    display: flex;
+    height: 14px;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--rs-border);
+    margin: 0 0 1.1rem;
+  }
+  .rs-seg {
+    display: block;
+    min-width: 8px;
+  }
+  .rs-seg + .rs-seg {
+    border-left: 2px solid var(--rs-bg);
+  }
+  .seg-V3 { background: #1f8a3c; }
+  .seg-V2 { background: #0b7ea3; }
+  .seg-V1 { background: #a9c8d2; }
+  .seg-V0 { background: #f5a25d; }
+  .seg-unverified { background: #b8c3c6; }
+  .seg-planned { background: repeating-linear-gradient(45deg, transparent 0 4px, #b8c3c6 4px 6px); }
+  .rs-legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr));
+    gap: 1rem 1.5rem;
+  }
+  .rs-legend li {
+    margin: 0;
+  }
+  .rs-item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+  }
+  .rs-legend p {
+    margin: 0.3rem 0 0;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--rs-muted);
+  }
+  .rs-count {
+    font-family: var(--sl-font-mono, ui-monospace, Consolas, monospace);
+    font-size: 0.78rem;
+    color: var(--rs-muted);
+  }
+</style>

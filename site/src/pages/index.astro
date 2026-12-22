@@ -1,0 +1,1522 @@
+---
+import '@fontsource/ibm-plex-sans/400.css'
+import '@fontsource/ibm-plex-sans/600.css'
+import '@fontsource/ibm-plex-sans-condensed/500.css'
+import '@fontsource/ibm-plex-sans-condensed/600.css'
+import '@fontsource/ibm-plex-sans-condensed/700.css'
+import '@fontsource/ibm-plex-mono/400.css'
+import '@fontsource/ibm-plex-mono/500.css'
+import '../styles/status.css'
+import { Image } from 'astro:assets'
+import Icon, { type IconName } from '../components/Icon.astro'
+import HeroGraphic from '../components/HeroGraphic.astro'
+import ArchitectureDiagram from '../components/ArchitectureDiagram.astro'
+import RoadmapSummary from '../components/RoadmapSummary.astro'
+import RoadmapMilestones from '../components/RoadmapMilestones.astro'
+import logoOnDark from '../assets/brand/logo-on-dark.svg'
+import mark from '../assets/brand/mark.svg'
+import shotContext from '../../../docs/screenshots/context.png'
+import shotMapping from '../../../docs/screenshots/mapping.png'
+import shotBinding from '../../../docs/screenshots/binding.png'
+import shotAggregation from '../../../docs/screenshots/aggregation.png'
+import shotAlarms from '../../../docs/screenshots/alarms.png'
+import shotMcp from '../../../docs/screenshots/mcp.png'
+import { currentMilestone } from '../data/roadmap'
+import { repo } from '../site'
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+const to = (path: string) => `${base}/${path.replace(/^\//, '')}`
+const site = Astro.site ? new URL(Astro.site).origin : ''
+
+const title = 'AISEAM · Plant KPIs for people and AI agents'
+const description =
+  'Open-source engine that binds plant context to industrial time series, computes KPIs defined in the plant’s own terms and serves them over REST, to AI agents over MCP, with ISA-18.2 alarms on MQTT.'
+
+const pillars: { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: 'link',
+    title: 'Bind',
+    text: 'Read what each signal means from the plant’s own model, and bind it to the system that holds its history through name templates, not hard-coded addresses.',
+  },
+  {
+    icon: 'sigma',
+    title: 'Compute',
+    text: 'Define KPIs once, in the plant’s terms, and keep them up to date from mergeable one-minute partials, over fixed, calendar, shift or rolling windows.',
+  },
+  {
+    icon: 'bot',
+    title: 'Serve',
+    text: 'Every KPI gets a REST route and an MCP tool generated at runtime, so applications and AI agents use the same numbers.',
+  },
+  {
+    icon: 'bell',
+    title: 'Watch',
+    text: 'Alarm rules on signals or KPIs follow the ISA-18.2 life cycle and are delivered over REST, MCP and retained MQTT topics.',
+  },
+]
+
+const features: { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: 'network',
+    title: 'Any context × any source',
+    text: 'Five context providers and seven time-series sources, combined freely and changed from the console: AISEAM re-binds and recomputes by itself, without restarting.',
+  },
+  {
+    icon: 'eye',
+    title: 'Mapping you can see',
+    text: 'For every signal: the variables used, why a source was chosen, each template rendered, the point in the source’s own terms and its last answer. Any signal can be mapped by hand.',
+  },
+  {
+    icon: 'activity',
+    title: 'Binding health',
+    text: 'Every signal the context declares is probed on its source, so a mismatch between model and data shows at once, with the source’s own answer: 404, 503, an SQL error.',
+  },
+  {
+    icon: 'versions',
+    title: 'KPIs as versioned data',
+    text: 'Aggregations are JSON definitions with a version history. A change rebuilds the history in the background; a dry run checks meaning and cost first.',
+  },
+  {
+    icon: 'clock',
+    title: 'Windows for the shop floor',
+    text: 'Fixed, calendar, shift (across midnight, aware of daylight saving time) and rolling windows, grouped by any level of the plant.',
+  },
+  {
+    icon: 'sigma',
+    title: 'Thirteen functions and formulas',
+    text: 'Averages, time-weighted averages, counter increases with resets, time and share in a state, transitions, and derived KPIs through a safe formula language.',
+  },
+  {
+    icon: 'bot',
+    title: 'Agent-ready MCP server',
+    text: 'Tools to find signals by meaning, read values, compute on the fly and define KPIs and alarm rules, always with a dry run first.',
+  },
+  {
+    icon: 'code',
+    title: 'Generated REST API',
+    text: 'One route per series and per aggregation, added and removed as the plant and the definitions change, documented in Swagger UI.',
+  },
+  {
+    icon: 'flask',
+    title: 'Simulated plant included',
+    text: 'Simulators of every supported system serve one deterministic plant, so the whole stack runs on a laptop and the tests check every number.',
+  },
+]
+
+const steps = [
+  {
+    title: 'Connect',
+    text: 'Add the context providers and the time-series sources the plant already has, in the console or through the API.',
+  },
+  {
+    title: 'Bind',
+    text: 'Templates map each signal of the context to a point in a source. The mapping view and the health probe show the result.',
+  },
+  {
+    title: 'Define',
+    text: 'Write KPIs and alarm rules in the plant’s terms. A dry run tells what they would watch and what they would cost.',
+  },
+  {
+    title: 'Serve',
+    text: 'Results stay up to date and are served over REST and MCP; alarms go out over MQTT as soon as they change.',
+  },
+]
+
+const agentCards: { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: 'search',
+    title: 'Find signals by meaning',
+    text: 'context_search and context_browse return paths, units and semantics, so agents never have to guess an address.',
+  },
+  {
+    icon: 'gauge',
+    title: 'Read and compute',
+    text: 'Raw history with downsampling, current values, stored KPI results, or any aggregation computed on the fly.',
+  },
+  {
+    icon: 'shield',
+    title: 'Define with a dry run',
+    text: 'Agents can propose new KPIs and alarm rules; the dry run shows what they would match and cost before anything is saved.',
+  },
+]
+
+const connectors: { name: string; body: string; text: string; support: string }[] = [
+  {
+    name: 'UNS Knowledge Graph',
+    body: 'REST · ETag · change feed',
+    text: 'The plant model as a Unified Namespace catalogue; it can also say where each signal’s history lives.',
+    support: 'Context',
+  },
+  {
+    name: 'OPC UA',
+    body: 'IEC 62541 · Historical Access',
+    text: 'Objects, variables and units browsed from the address space; history read from the same server.',
+    support: 'Context · Source',
+  },
+  {
+    name: 'Asset Administration Shell',
+    body: 'IEC 63278 · AAS API v3',
+    text: 'Shells and submodels from an AAS repository, including the IDTA Time Series submodel.',
+    support: 'Context',
+  },
+  {
+    name: 'NGSI-LD',
+    body: 'ETSI GS CIM 009',
+    text: 'Entities from a context broker; values from its temporal API.',
+    support: 'Context · Source',
+  },
+  {
+    name: 'Clawdite',
+    body: 'Orchestrator + HDM REST',
+    text: 'Factory entities with their measurement and state descriptors, from the Clawdite human digital twin infrastructure.',
+    support: 'Source',
+  },
+  {
+    name: 'InfluxDB',
+    body: 'v1 query API · InfluxQL',
+    text: 'Measurements and tags matched by templates; values read incrementally.',
+    support: 'Source',
+  },
+  {
+    name: 'TimescaleDB / PostgreSQL',
+    body: 'SQL · hypertables',
+    text: 'Tables and columns matched by templates; hypertables used when the extension is there.',
+    support: 'Source',
+  },
+  {
+    name: 'Apache Kafka',
+    body: 'Kafka protocol',
+    text: 'Topics and keys matched by templates; history read from offsets by time.',
+    support: 'Source',
+  },
+  {
+    name: 'CSV files',
+    body: 'Folder or S3 · AWS SigV4',
+    text: 'Wide or long layouts, daily files, files that grow; read-only access to any S3-compatible bucket.',
+    support: 'Source',
+  },
+  {
+    name: 'OpenAPI 3',
+    body: 'REST · Swagger UI',
+    text: 'Static and runtime-generated routes, documented as they appear.',
+    support: 'Output',
+  },
+  {
+    name: 'Model Context Protocol',
+    body: 'Streamable HTTP · stateless',
+    text: 'General tools, per-KPI tools and resources for AI agents.',
+    support: 'Output',
+  },
+  {
+    name: 'MQTT · ISA-18.2',
+    body: 'Retained topics · last will',
+    text: 'Alarms in force, every transition, counts and online status, with the ISA-18.2 life cycle.',
+    support: 'Output',
+  },
+]
+
+const gallery = [
+  { img: shotContext, title: 'Context', text: 'The plant tree, merged from the providers in use.' },
+  { img: shotMapping, title: 'Mapping', text: 'How the context is mapped onto each source.' },
+  { img: shotBinding, title: 'Binding health', text: 'One lamp per signal, with the source’s answer.' },
+  { img: shotAggregation, title: 'Aggregation', text: 'Definition, generated route and MCP tool, results.' },
+  { img: shotAlarms, title: 'Alarms', text: 'Alarms in force, most severe first.' },
+  { img: shotMcp, title: 'MCP', text: 'Endpoint, client configuration, tools and a playground.' },
+]
+
+const stats = [
+  { value: '5', label: 'context providers' },
+  { value: '7', label: 'time-series sources' },
+  { value: '13', label: 'aggregation functions' },
+  { value: '100%', label: 'open source, AGPL-3.0' },
+]
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={to('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={to('apple-touch-icon.png')} />
+    <link rel="canonical" href={`${site}${to('')}`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={`${site}${to('og-image.png')}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0b3a4a" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav" id="top">
+      <div class="container nav-inner">
+        <a class="brand" href={to('')} aria-label="AISEAM home">
+          <Image src={mark} alt="" height={30} width={30} />
+          <span>AISEAM</span>
+        </a>
+        <nav aria-label="Main">
+          <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#agents">AI agents</a></li>
+            <li><a href="#connectors">Connectors</a></li>
+            <li><a href="#architecture">Architecture</a></li>
+            <li><a href="#roadmap">Roadmap</a></li>
+          </ul>
+        </nav>
+        <div class="nav-actions">
+          <a class="btn btn-ghost" href={to('docs/')}>Docs</a>
+          <a class="btn btn-ghost hide-sm" href={to('docs/api/')}>API</a>
+          <a class="btn btn-dark" href={repo}>GitHub</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Open source · self-hosted · AGPL-3.0</p>
+            <h1>
+              Plant KPIs that people <span class="grad">and AI agents</span> can trust
+            </h1>
+            <p class="lead">
+              AISEAM, the Agent-ready Industrial Semantic Engine for Aggregated Metrics, works out what each
+              plant signal means from the plant’s own model, then computes and serves KPIs defined in those
+              terms: over REST for people and applications, over MCP for AI agents, with alarms on MQTT.
+            </p>
+            <div class="hero-cta">
+              <a class="btn btn-primary btn-lg" href={to('docs/')}>
+                Read the documentation <Icon name="arrowRight" size={18} />
+              </a>
+              <a class="btn btn-outline-light btn-lg" href={repo}>View on GitHub</a>
+            </div>
+            <ul class="hero-tags" aria-label="Highlights">
+              <li>REST · MCP · MQTT</li>
+              <li>ISA-18.2 alarms</li>
+              <li>OPC UA · AAS · NGSI-LD</li>
+            </ul>
+            <p class="hero-status">
+              <span class="pill">{currentMilestone.version} · {currentMilestone.title.toLowerCase()}</span>
+              Validated so far against the bundled simulators only. <a href="#roadmap">See the roadmap</a>.
+            </p>
+          </div>
+          <div class="hero-visual">
+            <HeroGraphic />
+          </div>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Key figures">
+        <div class="container stats-grid">
+          {
+            stats.map((s) => (
+              <div class="stat">
+                <span class="stat-value">{s.value}</span>
+                <span class="stat-label">{s.label}</span>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="section" id="why">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">Why AISEAM</p>
+            <h2>The data is in the plant. Its meaning is somewhere else.</h2>
+            <p class="section-lead">
+              Values sit in historians, databases and brokers under names only their integrators understand,
+              while the plant’s structure lives in a model of its own. AISEAM joins the two, so a KPI is
+              defined once, in the plant’s terms, and stays correct when the plant or its systems change.
+            </p>
+          </div>
+          <div class="pillars">
+            {
+              pillars.map((p) => (
+                <article class="pillar">
+                  <span class="pillar-icon">
+                    <Icon name={p.icon} size={26} />
+                  </span>
+                  <h3>{p.title}</h3>
+                  <p>{p.text}</p>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="features">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">Features</p>
+            <h2>From raw signals to KPIs that stay up to date</h2>
+            <p class="section-lead">
+              Binding, computation and delivery in one service, with the same rules in the web console, in
+              the REST API and in the MCP server.
+            </p>
+          </div>
+          <div class="cards cards-3">
+            {
+              features.map((f) => (
+                <article class="card">
+                  <span class="card-icon">
+                    <Icon name={f.icon} size={22} />
+                  </span>
+                  <h3>{f.title}</h3>
+                  <p>{f.text}</p>
+                </article>
+              ))
+            }
+          </div>
+          <p class="more">
+            <a href={to('docs/roadmap/')}>See every feature and its validation status <Icon name="arrowRight" size={16} /></a>
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="how">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">How it works</p>
+            <h2>From the plant’s systems to a KPI in four steps</h2>
+          </div>
+          <ol class="steps">
+            {
+              steps.map((s, i) => (
+                <li class="step">
+                  <span class="step-num">{i + 1}</span>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </section>
+
+      <section class="section section-dark" id="agents">
+        <div class="container">
+          <div class="agents-grid">
+            <div class="section-head">
+              <p class="kicker kicker-light">For AI agents</p>
+              <h2>Plant KPIs over the Model Context Protocol</h2>
+              <p class="section-lead">
+                AISEAM serves an MCP endpoint over streamable HTTP. Agents work with the plant’s own words:
+                lines, machines, signals and KPIs, not table names. Each KPI can also get a tool of its own,
+                limited to the KPIs tagged for agents when the list grows long.
+              </p>
+              <p class="more">
+                <a class="link-light" href={to('docs/interfaces/mcp/')}>Tools, resources and modes <Icon name="arrowRight" size={16} /></a>
+              </p>
+            </div>
+            <figure class="code-window">
+              <figcaption><span></span><span></span><span></span> MCP client configuration</figcaption>
+              <pre><code>{`{
+  "mcpServers": {
+    "aiseam": {
+      "type": "http",
+      "url": "http://localhost:8000/mcp"
+    }
+  }
+}`}</code></pre>
+            </figure>
+          </div>
+          <div class="cards cards-3">
+            {
+              agentCards.map((u) => (
+                <article class="card card-dark">
+                  <span class="card-icon card-icon-dark">
+                    <Icon name={u.icon} size={22} />
+                  </span>
+                  <h3>{u.title}</h3>
+                  <p>{u.text}</p>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="connectors">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">Connectors</p>
+            <h2>Speaks the plant’s systems, and the agents’ protocol</h2>
+            <p class="section-lead">
+              Built-in adapters for industrial standards, time-series stores and files, plus a YAML file
+              provider for hand-written plant models. New adapters are plug-ins, reloaded without restarting.
+            </p>
+          </div>
+          <div class="std-grid">
+            {
+              connectors.map((s) => (
+                <article class="std">
+                  <div class="std-top">
+                    <h3>{s.name}</h3>
+                    <span class="std-support">{s.support}</span>
+                  </div>
+                  <p class="std-body">{s.body}</p>
+                  <p>{s.text}</p>
+                </article>
+              ))
+            }
+          </div>
+          <p class="more">
+            <a href={to('docs/adapters/')}>How each adapter binds the plant <Icon name="arrowRight" size={16} /></a>
+          </p>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="architecture">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">Architecture</p>
+            <h2>One Python service with an embedded database</h2>
+            <p class="section-lead">
+              A FastAPI service serves the REST API, the MCP server and the web console, and keeps its data in
+              an embedded DuckDB database. The web console is plain HTML, CSS and JavaScript, with no build
+              step.
+            </p>
+          </div>
+          <div class="arch">
+            <ArchitectureDiagram />
+          </div>
+          <ul class="chips" aria-label="Technology stack">
+            {
+              ['Python 3.12', 'FastAPI', 'Uvicorn', 'DuckDB', 'MCP Python SDK', 'paho-mqtt', 'asyncua', 'psycopg', 'pandas', 'HTML · CSS · JavaScript'].map(
+                (t) => <li>{t}</li>,
+              )
+            }
+          </ul>
+          <p class="more">
+            <a href={to('docs/architecture/overview/')}>Explore the architecture <Icon name="arrowRight" size={16} /></a>
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="console">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">Web console</p>
+            <h2>A dense operator console</h2>
+            <p class="section-lead">
+              Responsive from wide screens to phones. Strong colour is kept for state: indicator lamps for the
+              binding and the four alarm priorities. Screenshots show the bundled simulated plant.
+            </p>
+          </div>
+          <div class="gallery">
+            {
+              gallery.map((g) => (
+                <figure>
+                  <a href={g.img.src}>
+                    <Image src={g.img} alt={`${g.title}: ${g.text}`} widths={[480, 960]} sizes="(max-width: 600px) 100vw, (max-width: 960px) 50vw, 380px" />
+                  </a>
+                  <figcaption>
+                    <b>{g.title}.</b> {g.text}
+                  </figcaption>
+                </figure>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="dp" id="data-products">
+        <div class="container dp-grid">
+          <div>
+            <p class="kicker kicker-light">Towards data products</p>
+            <h2>A tool for building AI-ready data products</h2>
+          </div>
+          <div class="dp-text">
+            <p>
+              The BDVA paper <a href="https://bdva.eu/blog/ai-ready-data-products/"><i>AI-ready Data Products</i></a>{' '}
+              (v1.0, December 2025) looks at how data can be packaged as products ready to be used by AI. AISEAM
+              already covers part of this: KPIs defined in the plant’s own terms, kept up to date, each with its
+              definition, unit and version, served to applications over REST and to AI agents over MCP.
+            </p>
+            <p>
+              Other aspects are still missing: standard machine-readable metadata, licence and usage terms,
+              provenance, ownership, quality indicators and publication in catalogues and data spaces. They are
+              planned in milestone <a href={to('docs/roadmap/#milestone-m5')}>M5</a> of the roadmap.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="roadmap">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">Roadmap</p>
+            <h2>Every feature gets validated before 1.0</h2>
+            <p class="section-lead">
+              AISEAM is at its first public release. Its features are implemented and checked against the
+              bundled simulators; the roadmap takes each of them to real products in a lab, then to an operating
+              plant, and adds what is still missing along the way.
+            </p>
+          </div>
+          <RoadmapMilestones compact />
+          <div class="roadmap-summary">
+            <RoadmapSummary />
+          </div>
+          <p class="more">
+            <a href={to('docs/roadmap/')}>Milestones, exit criteria and the full feature list <Icon name="arrowRight" size={16} /></a>
+          </p>
+        </div>
+      </section>
+
+      <section class="cta">
+        <div class="container cta-inner">
+          <div>
+            <h2>Run the whole stack on a laptop</h2>
+            <p>
+              Clone the repository and run <code>python run_all.py</code>: the simulated plant, a simulator of
+              every supported system and AISEAM start together, and the console opens on port 8000.
+            </p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-primary btn-lg" href={to('docs/getting-started/')}>Quick start</a>
+            <a class="btn btn-outline-light btn-lg" href={to('docs/api/')}>API reference</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <Image src={logoOnDark} alt="AISEAM: Agent-ready Industrial Semantic Engine for Aggregated Metrics" width={260} />
+          <p>
+            Semantic aggregation of industrial time series, served to people over REST and to AI agents over
+            MCP. Free software under the GNU AGPL v3.
+          </p>
+        </div>
+        <div>
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#agents">AI agents</a></li>
+            <li><a href="#connectors">Connectors</a></li>
+            <li><a href={to('docs/roadmap/')}>Roadmap and validation</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Documentation</h4>
+          <ul>
+            <li><a href={to('docs/')}>Introduction</a></li>
+            <li><a href={to('docs/getting-started/')}>Quick start</a></li>
+            <li><a href={to('docs/architecture/overview/')}>Architecture</a></li>
+            <li><a href={to('docs/api/')}>REST API reference</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Project</h4>
+          <ul>
+            <li><a href={repo}>GitHub repository</a></li>
+            <li><a href={`${repo}/issues`}>Issues</a></li>
+            <li><a href={`${repo}/blob/HEAD/LICENSE`}>Licence (AGPL-3.0)</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <p class="copy">© 2026 Engineering - Ingegneria Informatica S.p.A. · Released under the GNU AGPL v3.</p>
+        <p class="copy">
+          Set in IBM Plex (SIL Open Font License 1.1); icons from Lucide (ISC License). Screenshots show the
+          bundled simulated plant.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --petrol: #0b3a4a;
+    --petrol-950: #072730;
+    --petrol-800: #0a3341;
+    --petrol-700: #0d5e78;
+    --petrol-600: #0b7ea3;
+    --petrol-300: #a9c8d2;
+    --petrol-100: #e1edf1;
+    --orange: #e85d04;
+    --orange-2: #f57c2a;
+    --orange-light: #f5a25d;
+    --orange-ink: #a34103;
+    --ink: #11262d;
+    --ink-2: #46595f;
+    --ink-3: #6b7f85;
+    --line: #d6e1e4;
+    --bg: #ffffff;
+    --bg-alt: #f1f5f6;
+    --radius: 14px;
+    --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-heading: 'IBM Plex Sans Condensed', 'IBM Plex Sans', 'Arial Narrow', sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+  a {
+    color: var(--petrol-700);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.15;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 600;
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+  .container {
+    width: min(1180px, 100% - 2.5rem);
+    margin-inline: auto;
+  }
+  .skip {
+    position: absolute;
+    left: -999px;
+    top: 0;
+    background: var(--orange);
+    color: #fff;
+    padding: 0.5rem 1rem;
+    z-index: 100;
+  }
+  .skip:focus {
+    left: 1rem;
+  }
+  :focus-visible {
+    outline: 3px solid var(--orange-light);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    border: 1.5px solid transparent;
+    transition:
+      background 0.15s,
+      color 0.15s,
+      border-color 0.15s,
+      transform 0.15s;
+    white-space: nowrap;
+  }
+  .btn-lg {
+    padding: 0.8rem 1.35rem;
+    font-size: 1rem;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--orange-2), var(--orange));
+    color: #fff;
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+  .btn-outline-light {
+    color: #eef6f8;
+    border-color: rgba(169, 200, 210, 0.5);
+  }
+  .btn-outline-light:hover {
+    background: rgba(169, 200, 210, 0.12);
+    border-color: var(--petrol-300);
+  }
+  .btn-ghost {
+    color: var(--ink);
+  }
+  .btn-ghost:hover {
+    background: var(--bg-alt);
+  }
+  .btn-dark {
+    background: var(--petrol);
+    color: #fff;
+  }
+  .btn-dark:hover {
+    background: var(--petrol-950);
+  }
+
+  /* Navigation */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: saturate(1.4) blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: 64px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 1.25rem;
+    letter-spacing: 0.04em;
+    color: var(--petrol);
+    text-decoration: none;
+  }
+  .nav-links {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav-links a {
+    display: block;
+    padding: 0.45rem 0.7rem;
+    border-radius: 8px;
+    color: var(--ink-2);
+    text-decoration: none;
+    font-size: 0.93rem;
+    font-weight: 500;
+  }
+  .nav-links a:hover {
+    color: var(--ink);
+    background: var(--bg-alt);
+  }
+  .nav-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 0.4rem;
+  }
+  @media (max-width: 960px) {
+    .nav nav {
+      display: none;
+    }
+  }
+  @media (max-width: 520px) {
+    .hide-sm {
+      display: none;
+    }
+    .brand span {
+      display: none;
+    }
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, #0d5e78 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #3a2a17 0%, transparent 55%),
+      linear-gradient(160deg, var(--petrol) 0%, var(--petrol-950) 100%);
+    color: #e9f2f4;
+    padding: clamp(3.5rem, 8vw, 6.5rem) 0 clamp(3.5rem, 7vw, 6rem);
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(169, 200, 210, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(169, 200, 210, 0.07) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 75%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.02fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+  @media (max-width: 960px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .eyebrow {
+    display: inline-block;
+    margin: 0 0 1.1rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid rgba(245, 162, 93, 0.45);
+    background: rgba(232, 93, 4, 0.1);
+    color: #ffc9a3;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .hero h1 {
+    font-size: clamp(2.4rem, 5vw, 3.9rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #fff;
+  }
+  .grad {
+    background: linear-gradient(100deg, #ffb27d 0%, var(--orange-light) 40%, var(--orange) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .lead {
+    margin: 1.35rem 0 0;
+    font-size: clamp(1.05rem, 1.6vw, 1.18rem);
+    color: #c2d3d8;
+    max-width: 38rem;
+  }
+  .hero-cta {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .hero-tags {
+    margin: 1.8rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    color: #a9c8d2;
+    font-size: 0.88rem;
+  }
+  .hero-tags li::before {
+    content: '✓';
+    color: var(--orange-light);
+    margin-right: 0.4rem;
+    font-weight: 700;
+  }
+  .hero-status {
+    margin: 1.2rem 0 0;
+    font-size: 0.88rem;
+    color: #a9c8d2;
+  }
+  .hero-status a {
+    color: #fff;
+  }
+  .pill {
+    display: inline-block;
+    margin-right: 0.4rem;
+    padding: 0.05rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(169, 200, 210, 0.16);
+    border: 1px solid rgba(169, 200, 210, 0.35);
+    color: #e9f2f4;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+  .hero-visual {
+    border-radius: 20px;
+    box-shadow:
+      0 30px 80px -20px rgba(0, 0, 0, 0.6),
+      0 0 0 1px rgba(169, 200, 210, 0.08);
+  }
+
+  /* Stats */
+  .stats {
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .stat {
+    padding: 1.6rem 1rem;
+    display: grid;
+    gap: 0.2rem;
+    text-align: center;
+  }
+  .stat + .stat {
+    border-left: 1px solid var(--line);
+  }
+  .stat-value {
+    font-family: var(--font-heading);
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    background: linear-gradient(135deg, var(--petrol-700), var(--petrol-600));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .stat-label {
+    color: var(--ink-3);
+    font-size: 0.9rem;
+  }
+  @media (max-width: 760px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .stat:nth-child(3) {
+      border-left: 0;
+    }
+    .stat:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+  }
+
+  /* Sections */
+  .section {
+    padding: clamp(4rem, 8vw, 6.5rem) 0;
+  }
+  .section-alt {
+    background: var(--bg-alt);
+  }
+  .section-dark {
+    background: linear-gradient(180deg, var(--petrol) 0%, var(--petrol-950) 100%);
+    color: #e9f2f4;
+  }
+  .section-head {
+    max-width: 46rem;
+    margin-bottom: 2.75rem;
+  }
+  .kicker {
+    margin: 0 0 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--orange-ink);
+  }
+  .kicker-light {
+    color: var(--orange-light);
+  }
+  .section h2,
+  .dp h2 {
+    font-size: clamp(1.9rem, 3.4vw, 2.7rem);
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    color: var(--petrol);
+  }
+  .section-dark h2,
+  .dp h2 {
+    color: #fff;
+  }
+  .section-lead {
+    margin: 1rem 0 0;
+    color: var(--ink-2);
+    font-size: 1.08rem;
+  }
+  .section-dark .section-lead {
+    color: #c2d3d8;
+  }
+  .more {
+    margin: 2rem 0 0;
+    font-weight: 600;
+  }
+  .more a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    text-decoration: none;
+  }
+  .more a:hover {
+    text-decoration: underline;
+  }
+  .link-light {
+    color: var(--orange-light);
+  }
+
+  /* Pillars */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+  }
+  @media (max-width: 960px) {
+    .pillars {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .pillars {
+      grid-template-columns: 1fr;
+    }
+  }
+  .pillar {
+    padding: 1.6rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, #fff 0%, #f6fafb 100%);
+  }
+  .pillar-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--orange-2), var(--orange));
+    color: #fff;
+    margin-bottom: 1.1rem;
+    box-shadow: 0 10px 24px -10px rgba(232, 93, 4, 0.7);
+  }
+  .pillar h3 {
+    font-size: 1.35rem;
+    margin-bottom: 0.5rem;
+    color: var(--petrol);
+  }
+  .pillar p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.97rem;
+  }
+
+  /* Cards */
+  .cards {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .cards-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  @media (max-width: 960px) {
+    .cards-3 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 600px) {
+    .cards-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+  .card {
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    background: #fff;
+    border: 1px solid var(--line);
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s,
+      border-color 0.2s;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: var(--petrol-300);
+    box-shadow: 0 16px 36px -22px rgba(11, 58, 74, 0.45);
+  }
+  .card-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--petrol-100);
+    color: var(--petrol-700);
+    margin-bottom: 0.9rem;
+  }
+  .card h3 {
+    font-size: 1.2rem;
+    margin-bottom: 0.4rem;
+    color: var(--petrol);
+  }
+  .card p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+  .card-dark {
+    background: rgba(13, 94, 120, 0.22);
+    border-color: rgba(169, 200, 210, 0.16);
+  }
+  .card-dark:hover {
+    border-color: rgba(169, 200, 210, 0.4);
+    box-shadow: 0 16px 36px -22px rgba(0, 0, 0, 0.8);
+  }
+  .card-dark h3 {
+    color: #fff;
+  }
+  .card-dark p {
+    color: #b7cdd3;
+  }
+  .card-icon-dark {
+    background: rgba(232, 93, 4, 0.16);
+    color: var(--orange-light);
+  }
+
+  /* Steps */
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+  }
+  @media (max-width: 960px) {
+    .steps {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+  }
+  .step {
+    position: relative;
+    padding: 1.5rem 1.4rem;
+    border-radius: var(--radius);
+    background: var(--bg-alt);
+  }
+  .step-num {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: var(--petrol);
+    color: var(--orange-light);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    margin-bottom: 0.9rem;
+  }
+  .step h3 {
+    font-size: 1.3rem;
+    margin-bottom: 0.4rem;
+    color: var(--petrol);
+  }
+  .step p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+
+  /* Agents */
+  .agents-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+    margin-bottom: 2.5rem;
+  }
+  .agents-grid .section-head {
+    margin-bottom: 0;
+  }
+  @media (max-width: 960px) {
+    .agents-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .code-window {
+    margin: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #06222b;
+    border: 1px solid rgba(169, 200, 210, 0.2);
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+  }
+  .code-window figcaption {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.6rem 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: #8fb0ba;
+    border-bottom: 1px solid rgba(169, 200, 210, 0.14);
+  }
+  .code-window figcaption span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(169, 200, 210, 0.3);
+  }
+  .code-window figcaption span:nth-child(3) {
+    margin-right: 0.5rem;
+  }
+  .code-window pre {
+    margin: 0;
+    padding: 1.2rem 1.3rem;
+    overflow-x: auto;
+    color: #e9f2f4;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  /* Connectors */
+  .std-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+  @media (max-width: 1020px) {
+    .std-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .std-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .std {
+    padding: 1.3rem 1.3rem 1.4rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--orange);
+    background: #fff;
+  }
+  .std-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+  .std h3 {
+    font-size: 1.12rem;
+    color: var(--petrol);
+  }
+  .std-support {
+    flex: none;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--petrol-100);
+    color: var(--petrol-700);
+  }
+  .std-body {
+    margin: 0.35rem 0 0.6rem !important;
+    font-size: 0.78rem !important;
+    font-weight: 500;
+    color: var(--ink-3) !important;
+    font-family: var(--font-mono);
+  }
+  .std p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-2);
+  }
+
+  /* Architecture */
+  .arch {
+    padding: clamp(1rem, 3vw, 2rem);
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 50px -35px rgba(11, 58, 74, 0.5);
+  }
+  .chips {
+    list-style: none;
+    padding: 0;
+    margin: 1.75rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chips li {
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--line);
+    font-size: 0.85rem;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  /* Console gallery */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+  @media (max-width: 960px) {
+    .gallery {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 600px) {
+    .gallery {
+      grid-template-columns: 1fr;
+    }
+  }
+  .gallery figure {
+    margin: 0;
+  }
+  .gallery a {
+    display: block;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s;
+  }
+  .gallery a:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px -22px rgba(11, 58, 74, 0.55);
+  }
+  .gallery img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .gallery figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.92rem;
+    color: var(--ink-2);
+  }
+  .gallery b {
+    color: var(--ink);
+  }
+
+  /* Data products */
+  .dp {
+    background: linear-gradient(110deg, var(--petrol) 0%, var(--petrol-700) 100%);
+    color: #d8e6ea;
+    padding: clamp(3rem, 6vw, 4.5rem) 0;
+  }
+  .dp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .dp-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .dp-text p {
+    margin: 0 0 0.9rem;
+  }
+  .dp-text p:last-child {
+    margin: 0;
+  }
+  .dp a {
+    color: #fff;
+  }
+
+  /* Roadmap */
+  .roadmap-summary {
+    margin-top: 2.5rem;
+  }
+
+  /* CTA */
+  .cta {
+    background: linear-gradient(120deg, var(--petrol-950) 0%, var(--petrol) 60%, #0d5068 100%);
+    color: #e9f2f4;
+    padding: clamp(3rem, 6vw, 4.5rem) 0;
+  }
+  .cta-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .cta h2 {
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    font-weight: 700;
+    color: #fff;
+  }
+  .cta p {
+    margin: 0.75rem 0 0;
+    color: #c2d3d8;
+    max-width: 40rem;
+  }
+  .cta code {
+    color: #fff;
+    background: rgba(169, 200, 210, 0.16);
+    padding: 0.05rem 0.35rem;
+    border-radius: 4px;
+  }
+  .cta-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  /* Footer */
+  .footer {
+    background: var(--petrol-950);
+    color: #a9c8d2;
+    padding: 3.5rem 0 2rem;
+    font-size: 0.92rem;
+  }
+  .footer a {
+    color: #e1edf1;
+    text-decoration: none;
+  }
+  .footer a:hover {
+    color: var(--orange-light);
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 2rem;
+  }
+  @media (max-width: 800px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .footer-brand p {
+    margin: 1rem 0 0;
+    max-width: 24rem;
+  }
+  .footer h4 {
+    color: #fff;
+    font-size: 1rem;
+    margin-bottom: 0.8rem;
+  }
+  .footer ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .footer-bottom {
+    margin-top: 2.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid rgba(169, 200, 210, 0.14);
+    display: grid;
+    gap: 0.4rem;
+  }
+  .copy {
+    margin: 0;
+    font-size: 0.82rem;
+    color: #7f9aa2;
+  }
+</style>
